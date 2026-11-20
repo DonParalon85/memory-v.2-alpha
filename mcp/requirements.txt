@@ -1,0 +1,3 @@
+# MCP SDK v2 provides MCPServer (formerly FastMCP).
+# server.py also has a v1 fallback for older environments.
+mcp>=2,<3

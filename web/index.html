@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory v2</title>
+  <link rel="icon" href="icon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/ui/">
+      <span class="brand-mark">M</span>
+      <span>Memory <b>v2</b></span>
+    </a>
+
+    <span id="health" class="health" title="API status">
+      <i></i><span>…</span>
+    </span>
+
+    <form id="search-form" class="search" autocomplete="off">
+      <input id="search-input" type="search">
+      <button id="search-btn" type="submit">Search</button>
+    </form>
+
+    <button id="agent-badge" class="badge" type="button" title="AI agent">AI: —</button>
+    <button id="settings-btn" class="btn ghost" type="button">⚙ <span id="settings-label">Settings</span></button>
+    <button id="refresh-btn" class="btn ghost" type="button">↻</button>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="side-head">
+        <h2 id="projects-title">Projects</h2>
+        <button id="new-project-btn" class="btn icon" type="button" title="New project">+</button>
+      </div>
+      <ul id="project-list" class="project-list"></ul>
+      <div class="side-foot">
+        <button id="new-conversation-btn" class="btn ghost wide" type="button" disabled>+</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div id="project-head" class="project-head empty">
+        <h1>Memory v2</h1>
+        <p id="project-head-hint">Select a project.</p>
+      </div>
+
+      <nav class="tabs" id="tabs">
+        <button id="tab-btn-memories" class="tab is-active" data-tab="memories" type="button">Memory</button>
+        <button id="tab-btn-conversations" class="tab" data-tab="conversations" type="button">Chats</button>
+        <button id="tab-btn-triggers" class="tab" data-tab="triggers" type="button">Triggers</button>
+        <button id="tab-btn-search" class="tab" data-tab="search" type="button">Search</button>
+      </nav>
+
+      <div id="tab-memories" class="tab-panel">
+        <div class="panel-actions">
+          <button id="add-memory-toggle" class="btn" type="button">Add record</button>
+          <span id="memories-count" class="muted"></span>
+        </div>
+        <form id="memory-form" class="card form hidden">
+          <div class="form-row">
+            <label><span id="label-type">Type</span>
+              <select id="memory-type"></select>
+            </label>
+            <label><span id="label-importance">Importance</span>
+              <input id="memory-importance" type="number" min="1" max="10" value="5">
+            </label>
+          </div>
+          <label class="block"><span id="label-content">Content</span>
+            <textarea id="memory-content" rows="3" required></textarea>
+          </label>
+          <div class="form-actions">
+            <button id="memory-save" class="btn primary" type="submit">Save</button>
+            <button id="memory-cancel" class="btn ghost" type="button">Cancel</button>
+          </div>
+        </form>
+        <div id="memories" class="cards"></div>
+      </div>
+
+      <div id="tab-conversations" class="tab-panel hidden">
+        <div id="conversation-list"></div>
+        <div id="conversation-view" class="hidden">
+          <div class="conv-head">
+            <button id="conversation-back" class="btn ghost" type="button">←</button>
+            <div class="conv-head-actions">
+              <button id="conversation-rename" class="btn small" type="button">Rename</button>
+              <button id="conversation-delete" class="btn small danger" type="button">Delete</button>
+            </div>
+          </div>
+          <h2 id="conversation-title" class="conversation-title"></h2>
+          <div id="conversation-meta" class="muted"></div>
+          <div id="messages" class="messages"></div>
+          <div class="composer">
+            <select id="message-role">
+              <option value="user">user</option>
+              <option value="assistant">assistant</option>
+            </select>
+            <textarea id="message-input" rows="3"></textarea>
+            <button id="message-send" class="btn primary" type="button">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-triggers" class="tab-panel hidden">
+        <p id="triggers-hint" class="muted"></p>
+        <textarea id="triggers-text" class="triggers-input" rows="6" spellcheck="false"></textarea>
+        <div class="form-actions">
+          <button id="triggers-preview-btn" class="btn" type="button">Preview</button>
+          <button id="triggers-apply-btn" class="btn primary" type="button">Apply</button>
+        </div>
+        <div id="triggers-result" class="cards"></div>
+      </div>
+
+      <div id="tab-search" class="tab-panel hidden">
+        <div id="search-status" class="muted"></div>
+        <div id="search-results" class="cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="settings-overlay" class="overlay hidden">    <div class="modal" id="settings-modal">
+      <h2 id="settings-title">Settings</h2>
+      <p id="settings-intro" class="muted"></p>
+
+      <label class="field"><span id="label-language">Language</span>
+        <select id="set-language">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+
+      <label class="field"><span id="label-agent">AI agent</span>
+        <select id="set-agent"></select>
+      </label>
+
+      <div id="mcp-box" class="mcp hidden">
+        <div class="muted" id="mcp-hint"></div>
+        <pre id="mcp-config"></pre>
+        <button id="mcp-copy" class="btn small" type="button">Copy</button>
+      </div>
+
+      <label class="check"><input id="set-triggers" type="checkbox"> <span id="label-triggers">Trigger phrases</span></label>
+      <label class="check" id="extension-check-row"><input id="set-extension" type="checkbox"> <span id="label-extension">Install browser extension</span></label>
+      <div class="ext-row">
+        <button id="ext-open" class="btn small" type="button">How to install</button>
+        <span id="ext-status" class="muted"></span>
+      </div>
+
+      <div class="form-actions">
+        <button id="settings-save" class="btn primary" type="button">Save</button>
+        <button id="settings-close" class="btn ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2 id="edit-title"></h2>
+      <div id="edit-body" class="edit-body"></div>
+      <div class="form-actions">
+        <button id="edit-save" class="btn primary" type="button">Save</button>
+        <button id="edit-cancel" class="btn ghost" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ext-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2 id="ext-title">Browser extension</h2>
+      <p id="ext-intro" class="muted"></p>
+      <p id="ext-what" class="muted"></p>
+      <div class="ext-gallery">
+        <figure>
+          <img src="help/extension-flow.svg" alt="">
+          <figcaption id="ext-cap-2"></figcaption>
+        </figure>
+        <figure>
+          <img src="help/extension-menu.svg" alt="">
+          <figcaption id="ext-cap-1"></figcaption>
+        </figure>
+      </div>
+      <ol id="ext-steps" class="ext-steps"></ol>
+      <p id="ext-note" class="muted small"></p>
+      <div class="form-actions">
+        <a id="ext-download" class="btn primary" href="/extension.zip" download>Download ZIP</a>
+      </div>
+      <label class="check"><input id="ext-confirm" type="checkbox"> <span id="ext-confirm-label">I installed the extension</span></label>
+      <div class="form-actions">
+        <button id="ext-save" class="btn primary" type="button">Done</button>
+        <button id="ext-close" class="btn ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>

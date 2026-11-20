@@ -1,0 +1,28 @@
+# Installers
+
+There are two installation paths.
+
+## End users: offline installers
+
+Download the latest release assets:
+
+```text
+MemoryV2-v2.0.0-alpha.1-Windows-x64.zip
+MemoryV2-v2.0.0-alpha.1-Linux-x64.zip
+```
+
+They include Python 3.12, all wheels and the browser extension. No internet is
+needed. See [`docs/installers.md`](../docs/installers.md).
+
+## Developers: Docker or venv
+
+- Windows: `install\windows\install.bat` (Docker Desktop; offers `winget` if
+  Docker is missing).
+- Linux: `install/linux/install.sh` (Docker Compose if available, otherwise a
+  local venv).
+- Manual: `docker compose up -d --build` or the venv commands in the main
+  README.
+
+The offline installer sources are assembled from the application tree in this
+repository plus a wheelhouse and the bundled Python installer. Those large
+binary payloads are distributed as release assets, not committed to git.

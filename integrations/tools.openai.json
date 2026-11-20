@@ -1,0 +1,86 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "memory_search",
+      "description": "Full-text search across durable memories and archived messages.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Search phrase, Russian or English." },
+          "project_id": { "type": "integer", "description": "Limit to one project." },
+          "include_messages": { "type": "boolean", "default": true },
+          "limit": { "type": "integer", "default": 10, "minimum": 1, "maximum": 100 }
+        },
+        "required": ["query"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "memory_upsert",
+      "description": "Store a durable fact, decision, constraint or preference. Deduplicates.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_id": { "type": "integer" },
+          "memory_type": {
+            "type": "string",
+            "enum": ["fact", "decision", "constraint", "preference", "goal", "config"]
+          },
+          "content": { "type": "string" },
+          "importance": { "type": "integer", "minimum": 1, "maximum": 10, "default": 5 }
+        },
+        "required": ["project_id", "memory_type", "content"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "memory_project_context",
+      "description": "Restore a project: metadata, memories and conversation branches.",
+      "parameters": {
+        "type": "object",
+        "properties": { "project_id": { "type": "integer" } },
+        "required": ["project_id"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "memory_archive_conversation",
+      "description": "Archive a dialog branch. Idempotent: repeated calls append only new messages.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "project_id": { "type": "integer" },
+          "title": { "type": "string" },
+          "external_id": { "type": "string" },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+                "content": { "type": "string" }
+              },
+              "required": ["role", "content"]
+            }
+          }
+        },
+        "required": ["project_id", "title", "messages"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "memory_list_projects",
+      "description": "List all projects with ids and descriptions.",
+      "parameters": { "type": "object", "properties": {} }
+    }
+  }
+]

@@ -1,0 +1,61 @@
+# Changelog
+
+## 2.0.0-alpha.1 — 2026-11-20
+
+First public alpha snapshot.
+
+### Added
+
+- Projects → branches → messages with idempotent conversation archive.
+- Durable memories with type, importance, confidence, status and supersede links.
+- SQLite FTS5 search with Russian morphology (`pymorphy3`), project filter and
+  message search.
+- FastAPI REST API, Swagger UI and `/diagnostics`.
+- MCP stdio server with seven tools: health, projects, project context, search,
+  archive, upsert and deprecate.
+- Static web UI with project/memory/conversation/message CRUD, search, triggers,
+  settings, RU/EN localization and first-run onboarding.
+- Browser extension 1.1.3 for Chrome/Edge/Chromium:
+  - context menu capture into a new or existing project;
+  - `mem` + Tab commands;
+  - toolbar popup with selection/page capture;
+  - icons, badge feedback and onboarding help.
+- Firefox extension (experimental) built from the same source:
+  - separate `manifest.firefox.json` with an event page instead of a service worker;
+  - temporary load via `about:debugging`; permanent install requires AMO signing;
+  - `scripts/build_extension.py` produces Chrome and Firefox packages.
+- `POST /capture` with title/URL and per-project duplicate protection.
+- RU/EN trigger phrases (`Новый проект:`, `Запомни:`, `Решение:`,
+  `New project:`, `Remember:`, `Decision:` and others) with preview/apply.
+- Settings store: language, AI agent, triggers, onboarding, extension status.
+- Offline Windows installer: per-user install, bundled Python 3.12, 36 wheels,
+  autostart task, shortcuts, logs, uninstall with project export.
+- Offline Linux installer: Python 3.12, 35 manylinux wheels, user systemd
+  service or nohup fallback, uninstall with project export.
+- Cross-platform MCP smoke test and GitHub Actions CI workflow.
+- Dockerfile and `docker compose` path.
+
+### Fixed
+
+- MCP SDK v2 compatibility (`MCPServer`, with a v1 `FastMCP` fallback).
+- Docker bridge authentication via `MEMORY_TRUST_BRIDGE` (loopback-published
+  port only).
+- Unknown-tool test expectation (`result.isError`).
+- POSIX-only `select` in the MCP test replaced with a portable queue reader.
+- PowerShell 5.1 UTF-8 BOM handling and UTF-8 Python logs.
+- Extension boolean settings (`"0"` no longer truthy).
+- PowerShell project-export variable collision.
+- Cached extension scripts after an update; stale `mem` suggestions.
+- Linux installer live-tested; nohup fallback verified.
+
+### Known limitations
+
+- Windows installer is an unsigned `.bat` + PowerShell package, not a signed
+  `.exe`; SmartScreen may warn.
+- Linux installer's systemd path was not exercised in the container test;
+  nohup fallback works.
+- Firefox build is experimental and requires AMO signing for permanent install;
+  Chrome/Edge use the standard unpacked developer flow.
+- Search-engine query strings cannot be captured by a website/extension; use
+  the context menu, `mem` + Tab or the popup.
+- The project is alpha; schema migrations are not yet managed by Alembic.

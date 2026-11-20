@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "memory-v2": {
+      "command": "C:\\path\\to\\memory_v2.0\\.venv-mcp\\Scripts\\python.exe",
+      "args": ["C:\\path\\to\\memory_v2.0\\mcp\\server.py"],
+      "env": {
+        "MEMORY_API": "http://127.0.0.1:8002"
+      }
+    }
+  }
+}

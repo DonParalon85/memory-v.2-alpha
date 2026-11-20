@@ -1,0 +1,28 @@
+name: memory-v2
+
+services:
+  memory:
+    image: memory-v2:latest
+    build: .
+    container_name: memory-v2
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MEMORY_DB: /data/memory_v2.db
+      MEMORY_HOST: 0.0.0.0
+      MEMORY_PORT: 8002
+      MEMORY_TRUST_BRIDGE: 1
+    ports:
+      - "127.0.0.1:${MEMORY_PORT:-8002}:8002"
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3

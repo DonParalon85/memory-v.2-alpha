@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Quick integrity and counters check for a Memory v2 SQLite database."""
+
+import os
+import sqlite3
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB = os.environ.get("MEMORY_DB", os.path.join(ROOT, "data", "memory_v2.db"))
+
+if not os.path.exists(DB):
+    print("database not found:", DB)
+    sys.exit(2)
+
+con = sqlite3.connect("file:" + DB + "?mode=ro", uri=True)
+integrity = con.execute("pragma integrity_check").fetchone()[0]
+fk = con.execute("pragma foreign_key_check").fetchall()
+counts = {
+    table: con.execute("select count(*) from " + table).fetchone()[0]
+    for table in ("projects", "memories", "conversations", "messages")
+}
+fts = {
+    table: con.execute("select count(*) from " + table).fetchone()[0]
+    for table in ("memories_fts_norm", "messages_fts")
+}
+archive_null = con.execute("select count(*) from conversations where archive_key is null").fetchone()[0]
+archive_dupes = con.execute(
+    "select count(*) from (select archive_key from conversations "
+    "where archive_key is not null group by archive_key having count(*) > 1)"
+).fetchone()[0]
+con.close()
+
+print("database:", DB)
+print("integrity:", integrity)
+print("foreign_key_check:", len(fk))
+print("counts:", counts)
+print("fts:", fts)
+print("archive_key null / duplicates:", archive_null, "/", archive_dupes)
+
+if integrity != "ok" or fk:
+    sys.exit(1)

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#93a1b8"/>
+    </marker>
+    <filter id="soft" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#0b1220" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="400" fill="#0f1219"/>
+
+  <!-- step 1 -->
+  <g filter="url(#soft)">
+    <rect x="24" y="40" width="330" height="280" rx="14" fill="#1a2130" stroke="#2a3446"/>
+  </g>
+  <text x="48" y="76" font-size="16" font-weight="600" fill="#e7ecf5">1. Выделите текст</text>
+  <rect x="48" y="96" width="280" height="10" rx="5" fill="#2a3446"/>
+  <rect x="48" y="116" width="230" height="10" rx="5" fill="#2a3446"/>
+  <rect x="44" y="146" width="250" height="26" rx="5" fill="#274b7d"/>
+  <text x="52" y="165" font-size="13" fill="#cfe3ff">интересный фрагмент статьи</text>
+  <rect x="48" y="186" width="270" height="10" rx="5" fill="#2a3446"/>
+  <rect x="48" y="206" width="200" height="10" rx="5" fill="#2a3446"/>
+  <text x="48" y="266" font-size="12" fill="#93a1b8">на любой странице в браузере</text>
+
+  <line x1="372" y1="180" x2="428" y2="180" stroke="#93a1b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- step 2 -->
+  <g filter="url(#soft)">
+    <rect x="444" y="40" width="330" height="280" rx="14" fill="#1a2130" stroke="#2a3446"/>
+  </g>
+  <text x="468" y="76" font-size="16" font-weight="600" fill="#e7ecf5">2. Правый клик → Memory v2.0</text>
+  <rect x="468" y="96" width="282" height="120" rx="8" fill="#202938" stroke="#2a3446"/>
+  <text x="484" y="122" font-size="13" fill="#93a1b8">Сохранить как…</text>
+  <rect x="476" y="134" width="266" height="30" rx="6" fill="#1f3b63"/>
+  <text x="488" y="154" font-size="14" font-weight="600" fill="#7aa7ff">Memory v2.0  ▸</text>
+  <text x="484" y="188" font-size="13" fill="#93a1b8">Просмотреть код</text>
+  <rect x="468" y="232" width="282" height="34" rx="8" fill="#202938" stroke="#2a3446"/>
+  <text x="482" y="254" font-size="13" fill="#e7ecf5">Сохранить в новый проект…</text>
+  <text x="468" y="292" font-size="12" fill="#93a1b8">или выберите проект из списка</text>
+
+  <line x1="792" y1="180" x2="848" y2="180" stroke="#93a1b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- step 3 -->
+  <g filter="url(#soft)">
+    <rect x="864" y="40" width="312" height="280" rx="14" fill="#1a2130" stroke="#2a3446"/>
+  </g>
+  <text x="888" y="76" font-size="16" font-weight="600" fill="#e7ecf5">3. Запись в проекте</text>
+  <rect x="888" y="96" width="264" height="150" rx="10" fill="#202938" stroke="#2a3446"/>
+  <rect x="902" y="110" width="72" height="18" rx="9" fill="#1f3b63"/>
+  <text x="912" y="123" font-size="10" font-weight="700" fill="#7aa7ff">ФАКТ</text>
+  <text x="902" y="156" font-size="14" font-weight="600" fill="#e7ecf5">Заголовок статьи</text>
+  <rect x="902" y="168" width="230" height="8" rx="4" fill="#2a3446"/>
+  <rect x="902" y="184" width="200" height="8" rx="4" fill="#2a3446"/>
+  <text x="902" y="216" font-size="11" fill="#7aa7ff">https://example.com/article</text>
+  <text x="888" y="272" font-size="12" fill="#93a1b8">текст + заголовок + ссылка</text>
+  <text x="888" y="292" font-size="12" fill="#93a1b8">поиск и редактирование в Memory</text>
+</svg>

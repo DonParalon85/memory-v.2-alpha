@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "memory-v2": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--network",
+        "memory-v2_default",
+        "-e",
+        "MEMORY_API=http://memory:8002",
+        "memory-v2:latest",
+        "python",
+        "/app/mcp/server.py"
+      ]
+    }
+  }
+}

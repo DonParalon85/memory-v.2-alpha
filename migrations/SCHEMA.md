@@ -1,5 +1,9 @@
 # Memory v2 — схема БД (2026-11-18)
 
+> **2.1:** `messages` additionally has `source_fingerprint`, `revision`,
+> `updated_at`, `edited_at`, `edited_by`, `manual_override`, `deleted_at`,
+> `deleted_by`; new table `message_revisions`. See `migrations/schema.sql`.
+
 Источник: `memory_v2.db`
 
 ## Таблицы

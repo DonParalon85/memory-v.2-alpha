@@ -62,11 +62,38 @@ CREATE TABLE messages (
     conversation_id INTEGER NOT NULL,
     role TEXT NOT NULL,
     content TEXT NOT NULL,
+    source_fingerprint TEXT,
+    revision INTEGER NOT NULL DEFAULT 1,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    edited_at TEXT,
+    edited_by TEXT,
+    manual_override INTEGER NOT NULL DEFAULT 0,
+    deleted_at TEXT,
+    deleted_by TEXT,
     FOREIGN KEY (conversation_id)
         REFERENCES conversations(id)
         ON DELETE CASCADE
 );
+CREATE TABLE message_revisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    message_id INTEGER NOT NULL,
+    revision INTEGER NOT NULL,
+    role TEXT NOT NULL,
+    content TEXT NOT NULL,
+    edited_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    edited_by TEXT,
+    reason TEXT,
+    FOREIGN KEY (message_id)
+        REFERENCES messages(id)
+        ON DELETE CASCADE
+);
+CREATE INDEX idx_messages_revisions_message
+ON message_revisions(message_id, revision);
+CREATE INDEX idx_messages_source_fingerprint
+ON messages(conversation_id, source_fingerprint);
+CREATE INDEX idx_messages_deleted
+ON messages(conversation_id, deleted_at);
 CREATE VIRTUAL TABLE messages_fts
         USING fts5(
             content,

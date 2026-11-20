@@ -3,8 +3,8 @@
 Two self-contained packages are attached to each GitHub release:
 
 ```text
-MemoryV2-v2.0.0-alpha.1-Windows-x64.zip
-MemoryV2-v2.0.0-alpha.1-Linux-x64.zip
+MemoryV2-v2.1.0-alpha.1-Windows-x64.zip
+MemoryV2-v2.1.0-alpha.1-Linux-x64.zip
 ```
 
 Both include the application, Python dependencies and the browser extension.
@@ -24,6 +24,10 @@ No internet connection is required during installation.
 2. Run `windows\install-memory.bat`.
 3. Wait for “Установка завершена” / “Installation complete”.
 4. The app opens at `http://127.0.0.1:8002/ui/`.
+
+The installer opens a **status window** with the current stage and percentage.
+It reads `logs\install-status.json`, which is updated at every step. The window
+also offers “Open log” and “Open Memory”; the log is never hidden from the user.
 
 The installer:
 
@@ -100,6 +104,11 @@ installation directory to its exclusions.
 bash linux/install.sh
 ```
 
+The terminal shows `[stage/9]` progress and writes
+`<install>/logs/install-status.json`. Use `MEMORY_OFFLINE=1` when the machine has
+no network: if Python 3.12 is missing, the installer stops with a clear message
+instead of trying apt/dnf. If Python 3.12 is present, the rest is fully offline.
+
 Default install directory: `~/.local/share/memoryv2`. Default port: `8002`.
 The installer copies the app, creates `.venv`, installs the bundled wheels
 offline, initializes the database, and starts a **user** systemd service
@@ -169,8 +178,8 @@ The extension is inside both installers as `extension/` (and inside
 `payload/app/extension`). Standalone packages are also attached to the release:
 
 ```text
-MemoryV2-v2.0.0-alpha.1-browser-extension.zip   # Chrome/Edge/Chromium
-MemoryV2-v2.0.0-alpha.1-firefox-extension.zip   # Firefox
+MemoryV2-v2.1.0-alpha.1-browser-extension.zip   # Chrome/Edge/Chromium
+MemoryV2-v2.1.0-alpha.1-firefox-extension.zip   # Firefox
 ```
 
 Chrome/Edge: `chrome://extensions` → Developer mode → Load unpacked → select the
@@ -192,7 +201,7 @@ Each release includes:
 Windows:
 
 ```powershell
-Get-FileHash .\MemoryV2-v2.0.0-alpha.1-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\MemoryV2-v2.1.0-alpha.1-Windows-x64.zip -Algorithm SHA256
 ```
 
 Linux:

@@ -17,6 +17,13 @@ const state = {
   context: null,
   conversations: [],
   conversationId: null,
+  messages: [],
+  messageTotal: 0,
+  messageHasMore: false,
+  messageBeforeId: null,
+  includeDeleted: false,
+  hideTools: false,
+  dirty: false,
   tab: "memories",
 };
 
@@ -151,6 +158,26 @@ const I18N = {
     conversation_deleted: "Беседа удалена",
     confirm_delete_conversation: "Удалить беседу со всеми сообщениями?",
     confirm_delete_message: "Удалить сообщение?",
+
+    backup: "Резервная копия",
+    backup_done: "Бэкап создан: {path}",
+    backup_failed: "Не удалось создать бэкап",
+    show_deleted: "Удалённые",
+    hide_tools: "Скрыть tool-вызовы",
+    load_earlier: "Загрузить ранее",
+    edited: "изменено",
+    deleted: "удалено",
+    history: "История",
+    restore: "Восстановить",
+    restore_revision: "Вернуть эту версию",
+    branch_search: "Поиск по ветке",
+    branch_search_empty: "В этой ветке ничего не найдено.",
+    conflict: "Сообщение уже изменили. Обновите и попробуйте снова.",
+    reason: "Причина (необязательно)",
+    history_empty: "История правок пуста.",
+    unsaved_changes: "Есть несохранённые изменения. Закрыть?",
+    export_json: "Экспорт JSON",
+    message_empty: "Текст сообщения пуст.",
   },
   en: {
     app_title: "Memory v2",
@@ -278,6 +305,26 @@ const I18N = {
     conversation_deleted: "Chat deleted",
     confirm_delete_conversation: "Delete the chat with all messages?",
     confirm_delete_message: "Delete this message?",
+
+    backup: "Backup",
+    backup_done: "Backup created: {path}",
+    backup_failed: "Backup failed",
+    show_deleted: "Deleted",
+    hide_tools: "Hide tool calls",
+    load_earlier: "Load earlier",
+    edited: "edited",
+    deleted: "deleted",
+    history: "History",
+    restore: "Restore",
+    restore_revision: "Restore this revision",
+    branch_search: "Search in branch",
+    branch_search_empty: "Nothing found in this branch.",
+    conflict: "Message was changed. Reload and try again.",
+    reason: "Reason (optional)",
+    history_empty: "No edits yet.",
+    unsaved_changes: "There are unsaved changes. Close?",
+    export_json: "Export JSON",
+    message_empty: "Message text is empty.",
   },
 };
 
@@ -412,6 +459,14 @@ function applyLanguage() {
   setText("settings-label", "settings");
   setText("projects-title", "projects");
   setText("new-conversation-btn", "new_conversation");
+  setText("export-project-btn", "export_json");
+  setText("show-deleted-label", "show_deleted");
+  setText("hide-tools-label", "hide_tools");
+  setText("load-earlier", "load_earlier");
+  setText("history-title", "history");
+  setText("history-close", "close");
+  $("#branch-search-input").placeholder = t("branch_search");
+  $("#backup-btn").title = t("backup");
   setText("tab-btn-memories", "tab_memories");
   setText("tab-btn-conversations", "tab_conversations");
   setText("tab-btn-triggers", "tab_triggers");
@@ -733,6 +788,7 @@ async function selectProject(projectId) {
   state.conversationId = null;
   renderProjects();
   $("#new-conversation-btn").disabled = false;
+  $("#export-project-btn").disabled = false;
   await Promise.all([loadContext(), loadConversations()]);
 }
 
@@ -990,64 +1046,124 @@ function renderConversations() {
   }
 }
 
-async function loadConversationMessages(conversationId) {
-  const data = await api(`/conversations/${conversationId}`);
+async function loadConversationMessages(conversationId, options = {}) {
+  const includeDeleted = options.includeDeleted ?? state.includeDeleted;
+  const beforeId = options.beforeId ?? null;
+  let url = `/conversations/${conversationId}?limit=100&include_deleted=${includeDeleted}`;
+  if (beforeId) url += `&before_id=${beforeId}`;
+  const data = await api(url);
+
   state.conversationId = conversationId;
+  state.includeDeleted = includeDeleted;
+  if (beforeId) {
+    state.messages = [...data.messages, ...state.messages];
+  } else {
+    state.messages = data.messages;
+  }
+  state.messageTotal = data.total;
+  state.messageHasMore = data.has_more;
+  state.messageBeforeId = data.next_before_id;
+
   $("#conversation-title").textContent = data.conversation.title;
-  $("#conversation-meta").textContent = t("conversation_messages", {
-    source: data.conversation.source || "—",
-    n: data.messages.length,
-  });
-  renderMessages(data.messages);
+  const deleted = data.deleted_count
+    ? ` · ${t("deleted")}: ${data.deleted_count}`
+    : "";
+  $("#conversation-meta").textContent =
+    t("conversation_messages", {
+      source: data.conversation.source || "—",
+      n: data.total,
+    }) + deleted;
+  $("#load-earlier").classList.toggle("hidden", !data.has_more);
+  $("#load-earlier").textContent = t("load_earlier");
+  renderMessages();
   return data;
 }
 
 async function openConversation(conversationId) {
+  if (state.dirty && !confirm(t("unsaved_changes"))) return;
   await guard(async () => {
     $("#conversation-list").classList.add("hidden");
     $("#conversation-view").classList.remove("hidden");
     $("#message-input").value = "";
+    $("#branch-search-results").classList.add("hidden");
+    state.dirty = false;
+    state.messages = [];
+    $("#show-deleted").checked = state.includeDeleted;
+    $("#hide-tools").checked = state.hideTools;
     await loadConversationMessages(conversationId);
   });
 }
 
-function renderMessages(messages) {
+function renderMessages() {
   const box = $("#messages");
+  box.classList.toggle("hide-tools", state.hideTools);
   box.innerHTML = "";
-  if (!messages.length) {
+  if (!state.messages.length) {
     box.innerHTML = `<div class="card muted">${escapeHtml(t("empty_conversations"))}</div>`;
     return;
   }
-  for (const message of messages) {
+
+  for (const message of state.messages) {
+    const isEdited = (message.revision || 1) > 1 || message.manual_override;
+    const isDeleted = Boolean(message.deleted_at);
     const node = document.createElement("div");
-    node.className = "msg " + message.role;
+    node.id = "msg-" + message.id;
+    node.className =
+      "msg " + message.role +
+      (isEdited ? " edited" : "") +
+      (isDeleted ? " deleted" : "");
+    const badges =
+      (isEdited ? `<span class="badge-edited">${escapeHtml(t("edited"))}</span>` : "") +
+      (isDeleted ? `<span class="badge-deleted">${escapeHtml(t("deleted"))}</span>` : "");
     node.innerHTML =
-      `<div class="role">${escapeHtml(message.role)}</div>` +
+      `<div class="role">${escapeHtml(message.role)}${badges}</div>` +
       `<div class="body">${formatContent(message.content)}</div>` +
       `<div class="msg-actions"></div>`;
 
     const actions = node.querySelector(".msg-actions");
-    const editButton = document.createElement("button");
-    editButton.className = "btn small ghost";
-    editButton.textContent = t("edit");
-    editButton.addEventListener("click", () => startMessageEdit(node, message));
 
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "btn small danger";
-    deleteButton.textContent = t("delete");
-    deleteButton.addEventListener("click", () => {
-      if (!confirm(t("confirm_delete_message"))) return;
-      guard(async () => {
-        await api(
-          `/conversations/${state.conversationId}/messages/${message.id}`,
-          { method: "DELETE" }
-        );
-        await loadConversationMessages(state.conversationId);
-        await loadConversations();
-      }, t("message_deleted"));
-    });
+    if (isDeleted) {
+      const restore = document.createElement("button");
+      restore.className = "btn small primary";
+      restore.textContent = t("restore");
+      restore.addEventListener("click", () =>
+        guard(async () => {
+          await api(
+            `/conversations/${state.conversationId}/messages/${message.id}/restore`,
+            { method: "POST" }
+          );
+          await loadConversationMessages(state.conversationId);
+        }, t("restore"))
+      );
+      actions.append(restore);
+    } else {
+      const edit = document.createElement("button");
+      edit.className = "btn small ghost";
+      edit.textContent = t("edit");
+      edit.addEventListener("click", () => startMessageEdit(node, message));
 
-    actions.append(editButton, deleteButton);
+      const history = document.createElement("button");
+      history.className = "btn small ghost";
+      history.textContent = t("history");
+      history.addEventListener("click", () => showHistory(message));
+
+      const remove = document.createElement("button");
+      remove.className = "btn small danger";
+      remove.textContent = t("delete");
+      remove.addEventListener("click", () => {
+        if (!confirm(t("confirm_delete_message"))) return;
+        guard(async () => {
+          await api(
+            `/conversations/${state.conversationId}/messages/${message.id}`,
+            { method: "DELETE" }
+          );
+          await loadConversationMessages(state.conversationId);
+          await loadConversations();
+        }, t("message_deleted"));
+      });
+      actions.append(edit, history, remove);
+    }
+
     box.appendChild(node);
   }
 }
@@ -1058,39 +1174,224 @@ function startMessageEdit(node, message) {
   body.dataset.editing = "1";
   const original = body.innerHTML;
 
+  const role = document.createElement("select");
+  role.className = "msg-edit-role";
+  for (const value of ["user", "assistant", "system", "tool"]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    role.appendChild(option);
+  }
+  role.value = message.role;
+
+  const reason = document.createElement("input");
+  reason.className = "msg-edit-reason";
+  reason.placeholder = t("reason");
+
   const area = document.createElement("textarea");
   area.className = "msg-edit";
   area.value = message.content;
 
   const bar = document.createElement("div");
   bar.className = "form-actions";
-  const saveButton = document.createElement("button");
-  saveButton.className = "btn small primary";
-  saveButton.textContent = t("save");
-  const cancelButton = document.createElement("button");
-  cancelButton.className = "btn small ghost";
-  cancelButton.textContent = t("cancel");
-  bar.append(saveButton, cancelButton);
+  const save = document.createElement("button");
+  save.className = "btn small primary";
+  save.textContent = t("save");
+  const cancel = document.createElement("button");
+  cancel.className = "btn small ghost";
+  cancel.textContent = t("cancel");
+  bar.append(save, cancel);
 
-  body.innerHTML = "";
-  body.append(area, bar);
-  area.focus();
-
-  cancelButton.addEventListener("click", () => {
+  const closeEdit = () => {
     body.innerHTML = original;
     delete body.dataset.editing;
+    state.dirty = false;
+  };
+
+  body.innerHTML = "";
+  body.append(role, reason, area, bar);
+  area.focus();
+  state.dirty = false;
+  area.addEventListener("input", () => { state.dirty = true; });
+  reason.addEventListener("input", () => { state.dirty = true; });
+
+  cancel.addEventListener("click", closeEdit);
+  area.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeEdit();
+    }
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      save.click();
+    }
   });
 
-  saveButton.addEventListener("click", () =>
-    guard(async () => {
-      await api(
+  save.addEventListener("click", async () => {
+    const content = area.value.trim();
+    if (!content) {
+      toast(t("message_empty"), true);
+      return;
+    }
+    try {
+      const updated = await api(
         `/conversations/${state.conversationId}/messages/${message.id}`,
-        { method: "PUT", body: JSON.stringify({ content: area.value }) }
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            role: role.value,
+            content,
+            edited_by: "web",
+            reason: reason.value.trim() || null,
+            expected_revision: message.revision || 1,
+          }),
+        }
       );
-      await loadConversationMessages(state.conversationId);
+      const index = state.messages.findIndex((item) => item.id === message.id);
+      if (index >= 0) state.messages[index] = updated;
+      state.dirty = false;
+      renderMessages();
       toast(t("message_saved"));
-    })
+    } catch (error) {
+      if (String(error.message).includes("modified")) {
+        toast(t("conflict"), true);
+        await loadConversationMessages(state.conversationId);
+      } else {
+        toast(String(error.message), true);
+      }
+    }
+  });
+}
+
+async function showHistory(message) {
+  const data = await api(
+    `/conversations/${state.conversationId}/messages/${message.id}/revisions`
   );
+  const box = $("#history-body");
+  box.innerHTML = "";
+  const current = document.createElement("div");
+  current.className = "card history-card";
+  current.innerHTML =
+    `<div class="history-meta">${escapeHtml(message.role)} · revision ${message.revision || 1} · ${escapeHtml(t("edited"))}</div>` +
+    `<pre>${formatContent(data.message.content)}</pre>`;
+  box.appendChild(current);
+
+  if (!data.revisions.length) {
+    const empty = document.createElement("div");
+    empty.className = "card muted";
+    empty.textContent = t("history_empty");
+    box.appendChild(empty);
+  }
+
+  for (const revision of data.revisions) {
+    const card = document.createElement("div");
+    card.className = "card history-card";
+    card.innerHTML =
+      `<div class="history-meta">${escapeHtml(revision.role)} · revision ${revision.revision} · ${escapeHtml(revision.edited_at || "")}` +
+      (revision.edited_by ? ` · ${escapeHtml(revision.edited_by)}` : "") +
+      (revision.reason ? ` · ${escapeHtml(revision.reason)}` : "") +
+      `</div><pre>${formatContent(revision.content)}</pre>`;
+    const restore = document.createElement("button");
+    restore.className = "btn small primary";
+    restore.textContent = t("restore_revision");
+    restore.addEventListener("click", async () => {
+      if (!confirm(t("restore_revision"))) return;
+      try {
+        const updated = await api(
+          `/conversations/${state.conversationId}/messages/${message.id}`,
+          {
+            method: "PUT",
+            body: JSON.stringify({
+              role: revision.role,
+              content: revision.content,
+              edited_by: "web",
+              reason: `restore revision ${revision.revision}`,
+              expected_revision: message.revision || 1,
+            }),
+          }
+        );
+        const index = state.messages.findIndex((item) => item.id === message.id);
+        if (index >= 0) state.messages[index] = updated;
+        $("#history-overlay").classList.add("hidden");
+        renderMessages();
+        toast(t("message_saved"));
+      } catch (error) {
+        toast(
+          String(error.message).includes("modified") ? t("conflict") : String(error.message),
+          true
+        );
+      }
+    });
+    card.appendChild(restore);
+    box.appendChild(card);
+  }
+
+  $("#history-overlay").classList.remove("hidden");
+}
+
+async function loadEarlierMessages() {
+  if (!state.messageHasMore || !state.messages.length) return;
+  const oldest = state.messages[0].id;
+  await loadConversationMessages(state.conversationId, {
+    beforeId: oldest,
+    includeDeleted: state.includeDeleted,
+  });
+}
+
+async function searchBranch() {
+  const query = $("#branch-search-input").value.trim();
+  const box = $("#branch-search-results");
+  if (!query) {
+    box.classList.add("hidden");
+    return;
+  }
+  const data = await api(
+    `/memories/search?q=${encodeURIComponent(query)}` +
+      `&include_messages=true&project_id=${state.projectId}` +
+      `&conversation_id=${state.conversationId}&limit=20`
+  );
+  box.innerHTML = "";
+  if (!data.messages.length) {
+    box.innerHTML = `<div class="card muted">${escapeHtml(t("branch_search_empty"))}</div>`;
+  } else {
+    for (const hit of data.messages) {
+      const card = document.createElement("div");
+      card.className = "card branch-hit";
+      card.innerHTML =
+        `<div class="history-meta">${escapeHtml(hit.role)} · #${hit.id}</div>` +
+        `<div>${formatContent(String(hit.content).slice(0, 260))}</div>`;
+      card.addEventListener("click", () => jumpToMessage(hit.id));
+      box.appendChild(card);
+    }
+  }
+  box.classList.remove("hidden");
+}
+
+async function jumpToMessage(messageId) {
+  const data = await api(
+    `/conversations/${state.conversationId}?limit=100&include_deleted=true&before_id=${messageId + 1}`
+  );
+  state.messages = data.messages;
+  state.messageTotal = data.total;
+  state.messageHasMore = data.has_more;
+  state.messageBeforeId = data.next_before_id;
+  $("#branch-search-results").classList.add("hidden");
+  renderMessages();
+  const node = document.getElementById("msg-" + messageId);
+  if (node) {
+    node.scrollIntoView({ block: "center" });
+    node.classList.add("flash");
+    setTimeout(() => node.classList.remove("flash"), 2000);
+  }
+}
+
+async function backupNow() {
+  try {
+    const result = await api("/backup", { method: "POST" });
+    toast(t("backup_done", { path: result.path }));
+  } catch (error) {
+    toast(t("backup_failed") + ": " + error.message, true);
+  }
 }
 
 async function sendMessage() {
@@ -1144,7 +1445,9 @@ async function deleteConversation() {
 }
 
 function closeConversation() {
+  if (state.dirty && !confirm(t("unsaved_changes"))) return;
   state.conversationId = null;
+  state.dirty = false;
   $("#conversation-view").classList.add("hidden");
   $("#conversation-list").classList.remove("hidden");
 }
@@ -1372,6 +1675,37 @@ function wire() {
   });
 
   $("#message-send").addEventListener("click", sendMessage);
+  $("#backup-btn").addEventListener("click", backupNow);
+  $("#export-project-btn").addEventListener("click", () => {
+    if (state.projectId) {
+      window.open(`/projects/${state.projectId}/export.json`, "_blank");
+    }
+  });
+  $("#load-earlier").addEventListener("click", () => guard(loadEarlierMessages));
+  $("#branch-search-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    guard(searchBranch);
+  });
+  $("#show-deleted").addEventListener("change", (event) => {
+    state.includeDeleted = event.target.checked;
+    if (state.conversationId) {
+      guard(() => loadConversationMessages(state.conversationId, {
+        includeDeleted: state.includeDeleted,
+      }));
+    }
+  });
+  $("#hide-tools").addEventListener("change", (event) => {
+    state.hideTools = event.target.checked;
+    $("#messages").classList.toggle("hide-tools", state.hideTools);
+  });
+  $("#history-close").addEventListener("click", () => {
+    $("#history-overlay").classList.add("hidden");
+  });
+  $("#history-overlay").addEventListener("click", (event) => {
+    if (event.target === $("#history-overlay")) {
+      $("#history-overlay").classList.add("hidden");
+    }
+  });
   $("#message-input").addEventListener("keydown", (event) => {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -1413,6 +1747,13 @@ function wire() {
     })
   );
 }
+
+window.addEventListener("beforeunload", (event) => {
+  if (state.dirty) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 
 async function boot() {
   wire();

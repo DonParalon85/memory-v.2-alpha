@@ -10,6 +10,8 @@ RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY api /app
 COPY mcp /app/mcp
+COPY web /app/web
+COPY extension /app/extension
 RUN pip install --no-cache-dir -r /app/mcp/requirements.txt
 
 COPY migrations/schema.sql /app/schema.sql

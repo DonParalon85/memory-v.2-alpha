@@ -641,3 +641,136 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .small { font-size: 12px; }
 
 
+/* ---- 2.1: message editing, history, pagination, mobile ---- */
+.conv-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+.conv-tools .check { margin: 0; }
+.branch-search {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 240px;
+  flex: 1 1 260px;
+}
+.branch-search input {
+  min-width: 120px;
+  flex: 1;
+}
+#branch-search-results {
+  margin-bottom: 8px;
+}
+#load-earlier {
+  margin-bottom: 10px;
+}
+.msg .badge-edited,
+.msg .badge-deleted {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.msg .badge-edited {
+  background: #fff2c2;
+  color: #7a5b00;
+}
+.msg .badge-deleted {
+  background: #ffe0e3;
+  color: #8c2630;
+}
+.msg.deleted {
+  opacity: 0.62;
+  border-style: dashed;
+}
+.msg .msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.msg .msg-edit-role,
+.msg .msg-edit-reason {
+  margin-bottom: 6px;
+  width: 100%;
+}
+.msg .msg-edit {
+  width: 100%;
+  min-height: 100px;
+  font: inherit;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #d9d9e3);
+  background: var(--bg, #fff);
+  color: inherit;
+}
+.msg .form-actions {
+  margin-top: 6px;
+}
+.messages.hide-tools .tool-line {
+  display: none;
+}
+.msg.flash {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  transition: outline-color 0.6s ease;
+}
+.history-card {
+  margin-bottom: 8px;
+}
+.history-card pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 260px;
+  overflow: auto;
+  font: inherit;
+  margin: 6px 0;
+}
+.history-meta {
+  font-size: 12px;
+}
+.branch-hit {
+  cursor: pointer;
+}
+.branch-hit:hover {
+  border-color: #3b82f6;
+}
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .topbar .search {
+    order: 10;
+    flex-basis: 100%;
+  }
+  .layout {
+    display: block;
+  }
+  .sidebar {
+    width: auto;
+    max-height: 40vh;
+    overflow: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line, #d9d9e3);
+  }
+  .content {
+    padding: 12px;
+  }
+  .conv-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .composer {
+    grid-template-columns: 1fr;
+  }
+  .composer textarea {
+    min-height: 80px;
+  }
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Memory v2</title>
+  <title>Memory v2.1</title>
   <link rel="icon" href="icon.ico" type="image/x-icon">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,7 +11,7 @@
   <header class="topbar">
     <a class="brand" href="/ui/">
       <span class="brand-mark">M</span>
-      <span>Memory <b>v2</b></span>
+      <span>Memory <b>v2.1</b></span>
     </a>
 
     <span id="health" class="health" title="API status">
@@ -25,6 +25,7 @@
 
     <button id="agent-badge" class="badge" type="button" title="AI agent">AI: —</button>
     <button id="settings-btn" class="btn ghost" type="button">⚙ <span id="settings-label">Settings</span></button>
+    <button id="backup-btn" class="btn ghost" type="button" title="Backup">💾</button>
     <button id="refresh-btn" class="btn ghost" type="button">↻</button>
   </header>
 
@@ -37,12 +38,13 @@
       <ul id="project-list" class="project-list"></ul>
       <div class="side-foot">
         <button id="new-conversation-btn" class="btn ghost wide" type="button" disabled>+</button>
+        <button id="export-project-btn" class="btn ghost wide" type="button" disabled>Export JSON</button>
       </div>
     </aside>
 
     <section class="content">
       <div id="project-head" class="project-head empty">
-        <h1>Memory v2</h1>
+        <h1>Memory v2.1</h1>
         <p id="project-head-hint">Select a project.</p>
       </div>
 
@@ -90,6 +92,16 @@
           </div>
           <h2 id="conversation-title" class="conversation-title"></h2>
           <div id="conversation-meta" class="muted"></div>
+          <div class="conv-tools">
+            <label class="check"><input id="show-deleted" type="checkbox"> <span id="show-deleted-label">Deleted</span></label>
+            <label class="check"><input id="hide-tools" type="checkbox"> <span id="hide-tools-label">Hide tool calls</span></label>
+            <form id="branch-search-form" class="search branch-search" autocomplete="off">
+              <input id="branch-search-input" type="search" placeholder="Search in branch">
+              <button class="btn small" type="submit">Search</button>
+            </form>
+          </div>
+          <div id="branch-search-results" class="cards hidden"></div>
+          <button id="load-earlier" class="btn wide hidden" type="button">Load earlier</button>
           <div id="messages" class="messages"></div>
           <div class="composer">
             <select id="message-role">
@@ -118,6 +130,16 @@
       </div>
     </section>
   </main>
+
+  <div id="history-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2 id="history-title">History</h2>
+      <div id="history-body" class="cards"></div>
+      <div class="form-actions">
+        <button id="history-close" class="btn ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
 
   <div id="settings-overlay" class="overlay hidden">    <div class="modal" id="settings-modal">
       <h2 id="settings-title">Settings</h2>

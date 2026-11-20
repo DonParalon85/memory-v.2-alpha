@@ -1,7 +1,7 @@
 > **Most users:** use the offline Windows installer from the Releases page.
 > This document describes the manual native Python setup.
 
-# Memory v2.0 — нативная сборка под Windows
+# Memory v2.1 — нативная сборка под Windows
 
 Работа без Docker: Python-окружение + SQLite. Подходит для машин, где нет
 Docker Desktop / WSL.
@@ -13,6 +13,11 @@ Docker Desktop / WSL.
 - Свободное место: ~150 МБ
 
 ## Установка
+
+> Установщик открывает окно статуса с текущей стадией и процентом. Если что-то
+> пошло не так, в нём есть кнопка «Открыть лог». Продвинутые параметры доступны
+> при запуске `install-memory.ps1` напрямую.
+
 
 ```powershell
 python -m venv .venv

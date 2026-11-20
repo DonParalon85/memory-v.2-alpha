@@ -1,4 +1,4 @@
-# Memory v2.0
+# Memory v2.1
 
 **Local-first long-term memory for AI agents and long-running projects.**
 
@@ -6,7 +6,7 @@ Memory v2.0 stores projects, conversation branches, messages and durable facts i
 a single SQLite database. It is built for people who want their agent memory to
 stay on their own machine: no cloud account, no vendor lock-in, no telemetry.
 
-> **Status:** `2.0.0-alpha.1`. The core API, MCP server, web UI and offline
+> **Status:** `2.1.0-alpha.1`. The core API, MCP server, web UI and offline
 > installers are working and tested. Expect rough edges; back up your database.
 
 ## Why
@@ -26,6 +26,11 @@ or a chat is closed. Memory v2.0 keeps the whole branch, not just a summary:
   logic and search.
 - **Durable memories.** Facts, decisions, constraints and preferences with
   importance, confidence, status and supersede links.
+- **Message provenance.** Every message keeps its original source fingerprint;
+  edits create revisions instead of silently changing the archive. Soft-deleted
+  messages stay recoverable and are excluded from search.
+- **Large branches.** Paginated message loading, load-earlier, in-branch search
+  and jump-to-message; role editing and edit history are built in.
 - **Full-text search.** SQLite FTS5 plus Russian morphology (`pymorphy3`);
   search memories and messages, optionally inside one project.
 - **Idempotent archive.** Re-sending the same branch appends only new messages;
@@ -38,15 +43,17 @@ or a chat is closed. Memory v2.0 keeps the whole branch, not just a summary:
   Chrome/Edge/Chromium and Firefox (experimental): context menu, `mem` + Tab, or
   the toolbar popup.
 - **Offline installers.** Windows and Linux packages with Python 3.12 and all
-  wheels included. No internet needed during installation.
+  wheels included. A visible status window/stage progress shows what is
+  happening; no internet is needed during installation.
 - **Local-first.** SQLite file, loopback-only by default, no cloud services.
-- **Backups and diagnostics.** SQLite backup API, log rotation, `/diagnostics`.
+- **Backups and diagnostics.** One-click SQLite backup API, JSON project export,
+  log rotation and `/diagnostics`.
 
 ## Install
 
 ### Windows (recommended: offline installer)
 
-1. Download `MemoryV2-v2.0.0-alpha.1-Windows-x64.zip` from **Releases**.
+1. Download `MemoryV2-v2.1.0-alpha.1-Windows-x64.zip` from **Releases**.
 2. Extract it to any folder.
 3. Run `windows\install-memory.bat`.
 4. The app installs per user to `%LOCALAPPDATA%\MemoryV2`, starts at logon and
@@ -58,7 +65,7 @@ Details: [`docs/installers.md`](docs/installers.md).
 
 ### Linux (recommended: offline installer)
 
-1. Download `MemoryV2-v2.0.0-alpha.1-Linux-x64.zip` from **Releases**.
+1. Download `MemoryV2-v2.1.0-alpha.1-Linux-x64.zip` from **Releases**.
 2. Extract it.
 3. Run:
 
@@ -116,8 +123,8 @@ The extension is included in both offline installers and in the app's first-run
 wizard. Standalone packages are attached to each release:
 
 ```text
-MemoryV2-v2.0.0-alpha.1-browser-extension.zip   # Chrome/Edge/Chromium
-MemoryV2-v2.0.0-alpha.1-firefox-extension.zip   # Firefox
+MemoryV2-v2.1.0-alpha.1-browser-extension.zip   # Chrome/Edge/Chromium
+MemoryV2-v2.1.0-alpha.1-firefox-extension.zip   # Firefox
 ```
 
 Chrome/Edge/Chromium:

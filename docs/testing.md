@@ -64,6 +64,20 @@ an administrator, and keep test data separate from any real Memory instance.
 - [ ] Add the client config and confirm the `memory-v2` tool group appears.
 - [ ] Search, restore a project and archive a branch from the client.
 
+## 2.1 data integrity
+
+- [ ] Edit a message in a synced branch and re-run the sync; no duplicate should
+      appear, and the original text should remain in revision history.
+- [ ] Soft-delete a message: it disappears from the branch and search; enable
+      “Deleted”, restore it and confirm it returns.
+- [ ] Try to save an edit with a stale revision; expect a conflict, not an
+      overwrite.
+- [ ] Load a branch with more than 100 messages; use “Load earlier” and in-branch
+      search/jump.
+- [ ] Create a backup from the UI and verify `integrity_check` on the file.
+- [ ] Export a project as JSON and confirm messages, memories and branches.
+- [ ] Run `python tests/test_edit_integrity.py` against a test API.
+
 ## Browser extension
 
 Chrome/Edge/Chromium:

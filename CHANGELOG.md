@@ -1,5 +1,39 @@
 # Changelog
 
+## 2.1.0-alpha.1 — 2026-11-20
+
+Third improvement stage: provenance, safe editing, large-branch UI and
+installer progress.
+
+### Added
+
+- Immutable `source_fingerprint` for every message; archive idempotency now
+  compares the source, not the current edited text.
+- `message_revisions` table and revision history in the UI.
+- Soft delete / restore for messages; deleted messages are excluded from search
+  and can be shown with the “Deleted” toggle.
+- Optimistic concurrency via `expected_revision`; stale edits return `409`.
+- Paginated message loading (`limit`, `before_id`), load-earlier, in-branch
+  search and jump-to-message.
+- Role editing in the message editor; edit reason and “edited” badge.
+- One-click SQLite backup API and JSON project export.
+- Windows installer status window (WinForms) and Linux stage progress with
+  `logs/install-status.json`.
+- `MEMORY_OFFLINE=1` Linux preflight with a clear error when Python 3.12 is
+  missing.
+- Regression test for edit → re-archive, soft delete, restore, pagination,
+  backup and JSON export; wired into CI.
+- Firefox extension build (experimental) from the same source with a separate
+  manifest/event page.
+
+### Fixed
+
+- Docker image now includes `web/` and `extension/` so `/ui/` and
+  `/extension.zip` work inside the container.
+- Message edit no longer causes a re-sync duplicate.
+- JSON/UI message timestamps use revision-based conflict detection because
+  SQLite timestamps have one-second resolution.
+
 ## 2.0.0-alpha.1 — 2026-11-20
 
 First public alpha snapshot.

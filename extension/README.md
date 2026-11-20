@@ -61,7 +61,7 @@ Firefox использует Gecko, а не Chromium, поэтому для не
 (`manifest.firefox.json` → в сборке `manifest.json`). Фоновый режим — event page,
 а не service worker.
 
-1. Скачайте `MemoryV2-v2.0.0-alpha.1-firefox-extension.zip` и распакуйте.
+1. Скачайте `MemoryV2-v2.1.0-alpha.1-firefox-extension.zip` и распакуйте.
 2. Откройте `about:debugging#/runtime/this-firefox`.
 3. «Загрузить временное дополнение» → выберите `manifest.json` из папки.
 4. Если Firefox спросит доступ к `127.0.0.1:8002` — разрешите.

@@ -29,8 +29,85 @@ import settings_store
 import triggers
 from datetime import datetime
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+APP_DIR = Path(__file__).resolve().parent
+# Native layout: api/app_v2.py -> project root. Docker layout: /app/app_v2.py
+# with /app/web and /app/extension next to it.
+BASE_DIR = APP_DIR if (APP_DIR / "web").is_dir() else APP_DIR.parent
 DB_PATH = Path(os.environ.get("MEMORY_DB", str(BASE_DIR / "memory_v2.db"))).expanduser()
+BACKUP_DIR = Path(os.environ.get("MEMORY_BACKUP_DIR", str(DB_PATH.parent / "backups"))).expanduser()
+
+
+def _ensure_message_schema(connection):
+    """Add 2.1 message metadata to an existing database and backfill fingerprints."""
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(messages)")}
+    additions = {
+        "source_fingerprint": "TEXT",
+        "revision": "INTEGER NOT NULL DEFAULT 1",
+        "updated_at": "TEXT",
+        "edited_at": "TEXT",
+        "edited_by": "TEXT",
+        "manual_override": "INTEGER NOT NULL DEFAULT 0",
+        "deleted_at": "TEXT",
+        "deleted_by": "TEXT",
+    }
+    for name, declaration in additions.items():
+        if name not in columns:
+            connection.execute(
+                "ALTER TABLE messages ADD COLUMN %s %s" % (name, declaration)
+            )
+
+    connection.execute(
+        "UPDATE messages SET updated_at = created_at WHERE updated_at IS NULL"
+    )
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS message_revisions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            message_id INTEGER NOT NULL,
+            revision INTEGER NOT NULL,
+            role TEXT NOT NULL,
+            content TEXT NOT NULL,
+            edited_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            edited_by TEXT,
+            reason TEXT,
+            FOREIGN KEY (message_id)
+                REFERENCES messages(id)
+                ON DELETE CASCADE
+        )
+        """
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_messages_revisions_message "
+        "ON message_revisions(message_id, revision)"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_messages_source_fingerprint "
+        "ON messages(conversation_id, source_fingerprint)"
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_messages_deleted "
+        "ON messages(conversation_id, deleted_at)"
+    )
+
+    rows = connection.execute(
+        """
+        SELECT id, role, content
+        FROM messages
+        WHERE source_fingerprint IS NULL
+        """
+    ).fetchall()
+    for row in rows:
+        message_id, role, content = row
+        normalized = re.sub(r"\s+", " ", str(content).strip().casefold())
+        basis = "{}|{}".format(
+            str(role).strip().casefold(),
+            normalized,
+        )
+        fingerprint = hashlib.sha256(basis.encode("utf-8")).hexdigest()
+        connection.execute(
+            "UPDATE messages SET source_fingerprint = ? WHERE id = ?",
+            (fingerprint, message_id),
+        )
 
 try:
     _bootstrap = sqlite3.connect(DB_PATH)
@@ -47,6 +124,7 @@ try:
             _bootstrap.execute("ALTER TABLE memories ADD COLUMN title TEXT")
         if "url" not in _columns:
             _bootstrap.execute("ALTER TABLE memories ADD COLUMN url TEXT")
+    _ensure_message_schema(_bootstrap)
     _bootstrap.commit()
     _bootstrap.close()
 except sqlite3.Error:
@@ -54,7 +132,7 @@ except sqlite3.Error:
 
 app = FastAPI(
     title="Memory API v2",
-    version="2.0.0",
+    version="2.1.0",
 )
 
 logger = logging.getLogger("memory.api")
@@ -370,6 +448,10 @@ class ConversationUpdate(BaseModel):
 class MessageUpdate(BaseModel):
     role: str | None = Field(default=None, min_length=1, max_length=30)
     content: str | None = Field(default=None, min_length=1)
+    edited_by: str | None = Field(default=None, max_length=100)
+    reason: str | None = Field(default=None, max_length=500)
+    expected_updated_at: str | None = None
+    expected_revision: int | None = Field(default=None, ge=1)
 
 
 class ConversationArchiveCreate(BaseModel):
@@ -389,7 +471,7 @@ def root():
     return {
         "status": "ok",
         "service": "memory-api",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "ui": "/ui/",
     }
 
@@ -769,6 +851,7 @@ def _message_search_rows(
     project_id: int | None,
     limit: int,
     exclude_ids: list,
+    conversation_id: int | None = None,
 ):
     sql = """
         SELECT
@@ -784,6 +867,7 @@ def _message_search_rows(
         JOIN messages msg ON msg.id = messages_fts.rowid
         JOIN conversations c ON c.id = msg.conversation_id
         WHERE messages_fts MATCH ?
+          AND msg.deleted_at IS NULL
     """
 
     params = [fts_query]
@@ -791,6 +875,10 @@ def _message_search_rows(
     if project_id is not None:
         sql += " AND c.project_id = ?"
         params.append(project_id)
+
+    if conversation_id is not None:
+        sql += " AND msg.conversation_id = ?"
+        params.append(conversation_id)
 
     if exclude_ids:
         placeholders = ",".join("?" for _ in exclude_ids)
@@ -811,6 +899,7 @@ def _message_search_rows(
 def search_memories(
     q: str = Query(min_length=1),
     project_id: int | None = None,
+    conversation_id: int | None = None,
     status: str | None = Query(default="confirmed"),
     limit: int = Query(default=20, ge=1, le=100),
     include_messages: bool = False,
@@ -887,6 +976,7 @@ def search_memories(
                     project_id,
                     limit,
                     [],
+                    conversation_id,
                 ):
                     item = dict(row)
                     item["relevance"] = round(
@@ -903,6 +993,7 @@ def search_memories(
                         project_id,
                         limit - len(messages),
                         message_ids,
+                        conversation_id,
                     ):
                         item = dict(row)
                         item["relevance"] = round(
@@ -2061,7 +2152,7 @@ def archive_conversation(archive: ConversationArchiveCreate):
 
         stored = db.execute(
             """
-            SELECT role, content
+            SELECT role, content, source_fingerprint
             FROM messages
             WHERE conversation_id = ?
             ORDER BY id
@@ -2072,7 +2163,7 @@ def archive_conversation(archive: ConversationArchiveCreate):
         remaining = {}
 
         for message in stored:
-            fingerprint = message_fingerprint(
+            fingerprint = message["source_fingerprint"] or message_fingerprint(
                 message["role"],
                 message["content"],
             )
@@ -2093,13 +2184,14 @@ def archive_conversation(archive: ConversationArchiveCreate):
                 db.execute(
                     """
                     INSERT INTO messages
-                        (conversation_id, role, content)
-                    VALUES (?, ?, ?)
+                        (conversation_id, role, content, source_fingerprint)
+                    VALUES (?, ?, ?, ?)
                     """,
                     (
                         conversation_id,
                         message.role,
                         message.content,
+                        fingerprint,
                     ),
                 )
                 added += 1
@@ -2131,6 +2223,16 @@ def archive_conversation(archive: ConversationArchiveCreate):
             SELECT COUNT(*)
             FROM messages
             WHERE conversation_id = ?
+              AND deleted_at IS NULL
+            """,
+            (conversation_id,),
+        ).fetchone()[0]
+        deleted_count = db.execute(
+            """
+            SELECT COUNT(*)
+            FROM messages
+            WHERE conversation_id = ?
+              AND deleted_at IS NOT NULL
             """,
             (conversation_id,),
         ).fetchone()[0]
@@ -2149,6 +2251,7 @@ def archive_conversation(archive: ConversationArchiveCreate):
         "skipped_messages": skipped,
         "conversation": dict(conversation),
         "message_count": message_count,
+        "deleted_count": deleted_count,
     }
 
 
@@ -2285,24 +2388,25 @@ def create_message(
                 detail="Conversation not found",
             )
 
+        fingerprint = message_fingerprint(message.role, message.content)
         cursor = db.execute(
             """
             INSERT INTO messages
-                (conversation_id, role, content)
-            VALUES (?, ?, ?)
+                (conversation_id, role, content, source_fingerprint)
+            VALUES (?, ?, ?, ?)
             """,
             (
                 conversation_id,
                 message.role,
                 message.content,
+                fingerprint,
             ),
         )
         db.commit()
 
         row = db.execute(
             """
-            SELECT id, conversation_id, role,
-                   content, created_at
+            SELECT *
             FROM messages
             WHERE id = ?
             """,
@@ -2313,40 +2417,184 @@ def create_message(
 
 
 @app.put("/conversations/{conversation_id}/messages/{message_id}")
-def update_message(conversation_id: int, message_id: int, payload: MessageUpdate):
+def update_message(
+    conversation_id: int,
+    message_id: int,
+    payload: MessageUpdate,
+):
     values = payload.model_dump(exclude_unset=True)
-    fields = []
-    params = []
-    for field in ("role", "content"):
-        value = values.get(field)
-        if value is not None:
-            fields.append(f"{field} = ?")
-            params.append(value)
-
-    if not fields:
-        raise HTTPException(status_code=400, detail="No fields to update")
 
     with get_db() as db:
-        existing = db.execute(
+        row = db.execute(
             """
-            SELECT id FROM messages
+            SELECT *
+            FROM messages
             WHERE id = ? AND conversation_id = ?
             """,
             (message_id, conversation_id),
         ).fetchone()
+
+        if row is None:
+            raise HTTPException(status_code=404, detail="Message not found")
+
+        if row["deleted_at"]:
+            raise HTTPException(
+                status_code=409,
+                detail="Message is deleted; restore it before editing",
+            )
+
+        expected = values.get("expected_updated_at")
+        if expected is not None and expected != row["updated_at"]:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "Message was modified",
+                    "current": dict(row),
+                },
+            )
+
+        expected_revision = values.get("expected_revision")
+        if expected_revision is not None and expected_revision != row["revision"]:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "Message was modified",
+                    "current": dict(row),
+                },
+            )
+
+        new_role = values.get("role", row["role"])
+        new_content = values.get("content", row["content"])
+
+        if new_role == row["role"] and new_content == row["content"]:
+            return dict(row)
+
+        source_fingerprint = row["source_fingerprint"] or message_fingerprint(
+            row["role"],
+            row["content"],
+        )
+
+        db.execute(
+            """
+            INSERT INTO message_revisions
+                (message_id, revision, role, content, edited_at, edited_by, reason)
+            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?)
+            """,
+            (
+                message_id,
+                row["revision"],
+                row["role"],
+                row["content"],
+                values.get("edited_by") or "web",
+                values.get("reason"),
+            ),
+        )
+
+        db.execute(
+            """
+            UPDATE messages
+            SET role = ?,
+                content = ?,
+                source_fingerprint = ?,
+                revision = revision + 1,
+                edited_at = CURRENT_TIMESTAMP,
+                edited_by = ?,
+                manual_override = 1,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """,
+            (
+                new_role,
+                new_content,
+                source_fingerprint,
+                values.get("edited_by") or "web",
+                message_id,
+            ),
+        )
+        db.commit()
+
+        updated = db.execute(
+            """
+            SELECT *
+            FROM messages
+            WHERE id = ?
+            """,
+            (message_id,),
+        ).fetchone()
+
+    return dict(updated)
+
+
+@app.delete("/conversations/{conversation_id}/messages/{message_id}")
+def delete_message(
+    conversation_id: int,
+    message_id: int,
+    deleted_by: str | None = Query(default=None, max_length=100),
+):
+    with get_db() as db:
+        existing = db.execute(
+            """
+            SELECT id, deleted_at
+            FROM messages
+            WHERE id = ? AND conversation_id = ?
+            """,
+            (message_id, conversation_id),
+        ).fetchone()
+
         if existing is None:
             raise HTTPException(status_code=404, detail="Message not found")
 
-        params.append(message_id)
+        if existing["deleted_at"] is None:
+            db.execute(
+                """
+                UPDATE messages
+                SET deleted_at = CURRENT_TIMESTAMP,
+                    deleted_by = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (deleted_by or "web", message_id),
+            )
+            db.commit()
+
+    return {
+        "deleted": True,
+        "soft": True,
+        "id": message_id,
+        "restorable": True,
+    }
+
+
+@app.post("/conversations/{conversation_id}/messages/{message_id}/restore")
+def restore_message(conversation_id: int, message_id: int):
+    with get_db() as db:
+        existing = db.execute(
+            """
+            SELECT id
+            FROM messages
+            WHERE id = ? AND conversation_id = ?
+            """,
+            (message_id, conversation_id),
+        ).fetchone()
+
+        if existing is None:
+            raise HTTPException(status_code=404, detail="Message not found")
+
         db.execute(
-            "UPDATE messages SET " + ", ".join(fields) + " WHERE id = ?",
-            params,
+            """
+            UPDATE messages
+            SET deleted_at = NULL,
+                deleted_by = NULL,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+            """,
+            (message_id,),
         )
         db.commit()
 
         row = db.execute(
             """
-            SELECT id, conversation_id, role, content, created_at
+            SELECT *
             FROM messages
             WHERE id = ?
             """,
@@ -2356,23 +2604,35 @@ def update_message(conversation_id: int, message_id: int, payload: MessageUpdate
     return dict(row)
 
 
-@app.delete("/conversations/{conversation_id}/messages/{message_id}")
-def delete_message(conversation_id: int, message_id: int):
+@app.get("/conversations/{conversation_id}/messages/{message_id}/revisions")
+def list_message_revisions(conversation_id: int, message_id: int):
     with get_db() as db:
-        existing = db.execute(
+        current = db.execute(
             """
-            SELECT id FROM messages
+            SELECT *
+            FROM messages
             WHERE id = ? AND conversation_id = ?
             """,
             (message_id, conversation_id),
         ).fetchone()
-        if existing is None:
+
+        if current is None:
             raise HTTPException(status_code=404, detail="Message not found")
 
-        db.execute("DELETE FROM messages WHERE id = ?", (message_id,))
-        db.commit()
+        revisions = db.execute(
+            """
+            SELECT id, message_id, revision, role, content, edited_at, edited_by, reason
+            FROM message_revisions
+            WHERE message_id = ?
+            ORDER BY revision DESC, id DESC
+            """,
+            (message_id,),
+        ).fetchall()
 
-    return {"deleted": True, "id": message_id}
+    return {
+        "message": dict(current),
+        "revisions": [dict(row) for row in revisions],
+    }
 
 
 @app.get("/conversations")
@@ -2415,7 +2675,12 @@ def list_conversations(
 
 
 @app.get("/conversations/{conversation_id}")
-def get_conversation(conversation_id: int):
+def get_conversation(
+    conversation_id: int,
+    limit: int = Query(default=0, ge=0, le=2000),
+    before_id: int | None = None,
+    include_deleted: bool = False,
+):
     with get_db() as db:
         conversation = db.execute(
             """
@@ -2438,23 +2703,69 @@ def get_conversation(conversation_id: int):
                 detail="Conversation not found",
             )
 
-        messages = db.execute(
-            """
-            SELECT
-                id,
-                role,
-                content,
-                created_at
-            FROM messages
-            WHERE conversation_id = ?
-            ORDER BY id
-            """,
-            (conversation_id,),
-        ).fetchall()
+        where = "conversation_id = ?"
+        params = [conversation_id]
+        if not include_deleted:
+            where += " AND deleted_at IS NULL"
+        if before_id is not None:
+            where += " AND id < ?"
+            params.append(before_id)
 
+        columns = """
+            id, conversation_id, role, content, source_fingerprint,
+            revision, created_at, updated_at, edited_at, edited_by,
+            manual_override, deleted_at, deleted_by
+        """
+
+        if limit > 0:
+            rows = db.execute(
+                "SELECT " + columns + " FROM messages WHERE " + where +
+                " ORDER BY id DESC LIMIT ?",
+                params + [limit],
+            ).fetchall()
+            rows = list(reversed(rows))
+            has_more = False
+            if rows:
+                oldest = rows[0]["id"]
+                more_params = [conversation_id]
+                more_where = "conversation_id = ?"
+                if not include_deleted:
+                    more_where += " AND deleted_at IS NULL"
+                more_where += " AND id < ?"
+                more_params.append(oldest)
+                has_more = db.execute(
+                    "SELECT 1 FROM messages WHERE " + more_where + " LIMIT 1",
+                    more_params,
+                ).fetchone() is not None
+        else:
+            rows = db.execute(
+                "SELECT " + columns + " FROM messages WHERE " + where +
+                " ORDER BY id",
+                params,
+            ).fetchall()
+            has_more = False
+
+        total_params = [conversation_id]
+        total_where = "conversation_id = ?"
+        if not include_deleted:
+            total_where += " AND deleted_at IS NULL"
+        total = db.execute(
+            "SELECT COUNT(*) FROM messages WHERE " + total_where,
+            total_params,
+        ).fetchone()[0]
+        deleted_count = db.execute(
+            "SELECT COUNT(*) FROM messages WHERE conversation_id = ? AND deleted_at IS NOT NULL",
+            (conversation_id,),
+        ).fetchone()[0]
+
+    messages = [dict(row) for row in rows]
     return {
         "conversation": dict(conversation),
-        "messages": [dict(row) for row in messages],
+        "messages": messages,
+        "total": total,
+        "deleted_count": deleted_count,
+        "has_more": has_more,
+        "next_before_id": messages[0]["id"] if messages else None,
     }
 
 
@@ -3057,6 +3368,54 @@ def update_project(project_id: int, payload: ProjectUpdate):
     return dict(row)
 
 
+
+
+@app.get("/projects/{project_id}/export.json")
+def export_project_json(project_id: int):
+    """Machine-readable project export (project, memories, branches, messages)."""
+    with get_db() as db:
+        project = db.execute(
+            "SELECT * FROM projects WHERE id = ?",
+            (project_id,),
+        ).fetchone()
+        if project is None:
+            raise HTTPException(status_code=404, detail="Project not found")
+
+        memories = db.execute(
+            "SELECT * FROM memories WHERE project_id = ? ORDER BY id",
+            (project_id,),
+        ).fetchall()
+        conversations = db.execute(
+            "SELECT * FROM conversations WHERE project_id = ? ORDER BY id",
+            (project_id,),
+        ).fetchall()
+
+        payload_conversations = []
+        for conversation in conversations:
+            messages = db.execute(
+                """
+                SELECT id, conversation_id, role, content, source_fingerprint,
+                       revision, created_at, updated_at, edited_at, edited_by,
+                       manual_override, deleted_at, deleted_by
+                FROM messages
+                WHERE conversation_id = ?
+                ORDER BY id
+                """,
+                (conversation["id"],),
+            ).fetchall()
+            item = dict(conversation)
+            item["messages"] = [dict(row) for row in messages]
+            payload_conversations.append(item)
+
+    return {
+        "schema": "memory-v2",
+        "schema_version": "2.1",
+        "exported_at": datetime.now().isoformat(timespec="seconds"),
+        "project": dict(project),
+        "memories": [dict(row) for row in memories],
+        "conversations": payload_conversations,
+    }
+
 @app.get("/projects/{project_id}/export.txt")
 def export_project_txt(project_id: int):
     """Human-readable text export of one project (memories and conversations)."""
@@ -3167,13 +3526,55 @@ def delete_project(project_id: int):
 # ---------------------------------------------------------
 
 
+
+
+@app.post("/backup")
+def create_backup():
+    """Create a consistent SQLite backup in MEMORY_BACKUP_DIR."""
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    target = BACKUP_DIR / ("memory_v2-%s.db" % stamp)
+    with get_db() as db:
+        destination = sqlite3.connect(target)
+        try:
+            db.backup(destination)
+        finally:
+            destination.close()
+
+    check = sqlite3.connect(target)
+    try:
+        integrity = check.execute("pragma integrity_check").fetchone()[0]
+        counts = check.execute(
+            """
+            SELECT
+                (SELECT COUNT(*) FROM projects),
+                (SELECT COUNT(*) FROM conversations),
+                (SELECT COUNT(*) FROM messages),
+                (SELECT COUNT(*) FROM memories)
+            """
+        ).fetchone()
+    finally:
+        check.close()
+
+    return {
+        "status": "ok",
+        "path": str(target),
+        "bytes": target.stat().st_size,
+        "integrity": integrity,
+        "projects": counts[0],
+        "conversations": counts[1],
+        "messages": counts[2],
+        "memories": counts[3],
+    }
+
+
 @app.get("/diagnostics")
 def diagnostics():
     directory = Path(os.environ.get("MEMORY_LOG_DIR") or (BASE_DIR / "logs"))
 
     info = {
         "service": "memory-api",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "python": platform.python_version(),
         "sqlite": sqlite3.sqlite_version,
         "platform": platform.platform(),

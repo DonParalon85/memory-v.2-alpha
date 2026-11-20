@@ -49,6 +49,19 @@ The schema is in [`migrations/schema.sql`](../migrations/schema.sql).
 The result is `created`, `appended` or `unchanged`, with `added_messages` and
 `skipped_messages`. This makes periodic sync safe.
 
+## Message provenance and revisions
+
+Every message stores an immutable `source_fingerprint` (role + original text).
+The archive compares incoming messages with that fingerprint, not with the
+current edited content. This is what makes an edit safe: the next sync will not
+re-append the original text as a duplicate.
+
+Edits keep the old version in `message_revisions` and bump `revision`; the UI
+shows an “edited” badge and a revision history. Deletes are soft
+(`deleted_at`), remain restorable, and are excluded from search and normal
+branch views. `expected_revision` provides optimistic concurrency: a stale edit
+returns `409` instead of overwriting a newer one.
+
 ## Search
 
 - FTS5 over normalized memory text and messages.

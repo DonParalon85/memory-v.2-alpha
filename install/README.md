@@ -7,8 +7,8 @@ There are two installation paths.
 Download the latest release assets:
 
 ```text
-MemoryV2-v2.0.0-alpha.1-Windows-x64.zip
-MemoryV2-v2.0.0-alpha.1-Linux-x64.zip
+MemoryV2-v2.1.0-alpha.1-Windows-x64.zip
+MemoryV2-v2.1.0-alpha.1-Linux-x64.zip
 ```
 
 They include Python 3.12, all wheels and the browser extension. No internet is

@@ -37,3 +37,4 @@ python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1
 
 MEMORY_API="http://127.0.0.1:$PORT" python examples/seed_demo.py
 MEMORY_API="http://127.0.0.1:$PORT" python mcp/test_server.py
+MEMORY_API="http://127.0.0.1:$PORT" MEMORY_BACKUP_DIR="$ROOT/data/backups" python tests/test_edit_integrity.py

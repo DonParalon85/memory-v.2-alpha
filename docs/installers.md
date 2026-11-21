@@ -3,8 +3,8 @@
 Two self-contained packages are attached to each GitHub release:
 
 ```text
-MemoryV2-v2.1.0-alpha.1-Windows-x64.zip
-MemoryV2-v2.1.0-alpha.1-Linux-x64.zip
+MemoryV2-v2.1.0-alpha.2-Windows-x64.zip
+MemoryV2-v2.1.0-alpha.2-Linux-x64.zip
 ```
 
 Both include the application, Python dependencies and the browser extension.
@@ -178,8 +178,8 @@ The extension is inside both installers as `extension/` (and inside
 `payload/app/extension`). Standalone packages are also attached to the release:
 
 ```text
-MemoryV2-v2.1.0-alpha.1-browser-extension.zip   # Chrome/Edge/Chromium
-MemoryV2-v2.1.0-alpha.1-firefox-extension.zip   # Firefox
+MemoryV2-v2.1.0-alpha.2-browser-extension.zip   # Chrome/Edge/Chromium
+MemoryV2-v2.1.0-alpha.2-firefox-extension.zip   # Firefox
 ```
 
 Chrome/Edge: `chrome://extensions` → Developer mode → Load unpacked → select the
@@ -201,7 +201,7 @@ Each release includes:
 Windows:
 
 ```powershell
-Get-FileHash .\MemoryV2-v2.1.0-alpha.1-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\MemoryV2-v2.1.0-alpha.2-Windows-x64.zip -Algorithm SHA256
 ```
 
 Linux:

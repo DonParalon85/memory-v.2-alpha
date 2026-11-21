@@ -1,7 +1,7 @@
 # Memory v2
 
-Version: **2.1.0-alpha.1**
-Date: 2026-11-20
+Version: **2.1.0-alpha.2**
+Date: 2026-11-21
 API version: 2.1.0
 Browser extension: 1.1.3 (Chrome/Edge/Chromium + Firefox experimental)
 

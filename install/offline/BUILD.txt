@@ -1,0 +1,40 @@
+Memory v2.1 — build manifest
+============================
+
+Version: 2.1.0-alpha.2
+Built: 2026-11-21
+
+Application: 74 files per platform (includes tests and docs)
+Windows wheels: 36 (cp312, win_amd64)
+Linux wheels: 35 (cp312, manylinux x86_64)
+Extension: 1.1.3 (14 files, Chrome/Edge + Firefox manifest)
+Installer status: Windows WinForms window; Linux [stage/9] + install-status.json
+
+Contents
+--------
+windows\                 — Windows installer GUI + console installer, payload, extension
+linux\                   — Linux installer, payload, extension
+extension\               — shared browser extension copy
+LICENSE                  — MIT
+VERSION.txt              — release version
+SHA256SUMS.txt           — checksums for this tree
+
+Verified
+--------
+- all wheel versions are present in both wheelhouses;
+- Windows: per-user install, offline pip, database init, API start,
+  /health 200, /ui/ 200, /settings and /triggers/preview work;
+- Windows: status window reads logs\install-status.json and shows stages;
+- Linux: Python 3.12, offline wheels, [stage/9] progress,
+  /health 200, /projects 200, /ui/ 200, /settings 200;
+- Linux: MEMORY_OFFLINE=1 with missing Python stops with a clear error;
+- clean application tree: no .env, data, logs, .venv, __pycache__, database;
+- no server-specific hosts, usernames or password fragments in this release.
+
+Install
+-------
+Windows:  windows\install-memory.bat
+Linux:    bash linux/install.sh
+
+Windows installer opens a status window. Linux installer prints stage progress.
+Both installers work without internet access when Python 3.12 is available.

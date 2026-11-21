@@ -7,8 +7,8 @@ There are two installation paths.
 Download the latest release assets:
 
 ```text
-MemoryV2-v2.1.0-alpha.1-Windows-x64.zip
-MemoryV2-v2.1.0-alpha.1-Linux-x64.zip
+MemoryV2-v2.1.0-alpha.2-Windows-x64.zip
+MemoryV2-v2.1.0-alpha.2-Linux-x64.zip
 ```
 
 They include Python 3.12, all wheels and the browser extension. No internet is
@@ -26,3 +26,9 @@ needed. See [`docs/installers.md`](../docs/installers.md).
 The offline installer sources are assembled from the application tree in this
 repository plus a wheelhouse and the bundled Python installer. Those large
 binary payloads are distributed as release assets, not committed to git.
+
+## Offline installer sources
+
+The scripts shipped inside the Windows/Linux release assets are in
+[`install/offline/`](offline/README.md). The binary payloads (app, wheelhouse,
+Python installer) are attached as release assets, not committed to git.

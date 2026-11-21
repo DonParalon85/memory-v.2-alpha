@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.0-alpha.2 — 2026-11-21
+
+Installer hotfix found during the Linux Mint 22.3 + Firefox test.
+
+### Fixed
+
+- systemd unit: `WorkingDirectory` is no longer wrapped in shell quotes
+  (systemd does not strip them); spaces are escaped as `\x20`.
+- The installer verifies that `memory-v2.service` is actually active; if it is
+  not, it disables the broken unit and falls back to `nohup` with a visible
+  warning.
+- If the API still does not answer after startup, `install.sh` exits non-zero
+  instead of printing “Установка завершена” with exit 0.
+- The installed `extension/firefox/` folder contains a ready Firefox build with
+  `manifest.json`, so `about:debugging` can load it directly.
+- Documented the Firefox asset vs. installed `extension/firefox/` path.
+
 ## 2.1.0-alpha.1 — 2026-11-20
 
 Third improvement stage: provenance, safe editing, large-branch UI and

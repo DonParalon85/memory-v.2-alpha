@@ -6,7 +6,7 @@ Memory v2.0 stores projects, conversation branches, messages and durable facts i
 a single SQLite database. It is built for people who want their agent memory to
 stay on their own machine: no cloud account, no vendor lock-in, no telemetry.
 
-> **Status:** `2.1.0-alpha.1`. The core API, MCP server, web UI and offline
+> **Status:** `2.1.0-alpha.2`. The core API, MCP server, web UI and offline
 > installers are working and tested. Expect rough edges; back up your database.
 
 ## Why
@@ -53,7 +53,7 @@ or a chat is closed. Memory v2.0 keeps the whole branch, not just a summary:
 
 ### Windows (recommended: offline installer)
 
-1. Download `MemoryV2-v2.1.0-alpha.1-Windows-x64.zip` from **Releases**.
+1. Download `MemoryV2-v2.1.0-alpha.2-Windows-x64.zip` from **Releases**.
 2. Extract it to any folder.
 3. Run `windows\install-memory.bat`.
 4. The app installs per user to `%LOCALAPPDATA%\MemoryV2`, starts at logon and
@@ -65,7 +65,7 @@ Details: [`docs/installers.md`](docs/installers.md).
 
 ### Linux (recommended: offline installer)
 
-1. Download `MemoryV2-v2.1.0-alpha.1-Linux-x64.zip` from **Releases**.
+1. Download `MemoryV2-v2.1.0-alpha.2-Linux-x64.zip` from **Releases**.
 2. Extract it.
 3. Run:
 
@@ -123,8 +123,8 @@ The extension is included in both offline installers and in the app's first-run
 wizard. Standalone packages are attached to each release:
 
 ```text
-MemoryV2-v2.1.0-alpha.1-browser-extension.zip   # Chrome/Edge/Chromium
-MemoryV2-v2.1.0-alpha.1-firefox-extension.zip   # Firefox
+MemoryV2-v2.1.0-alpha.2-browser-extension.zip   # Chrome/Edge/Chromium
+MemoryV2-v2.1.0-alpha.2-firefox-extension.zip   # Firefox
 ```
 
 Chrome/Edge/Chromium:

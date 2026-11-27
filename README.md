@@ -185,6 +185,15 @@ See [`extension/README.md`](extension/README.md).
 The MCP server lives in `mcp/`. It speaks stdio and uses the Memory HTTP API; it
 never opens the SQLite file directly.
 
+Published on PyPI as [`memory-v2-mcp`](https://pypi.org/project/memory-v2-mcp/):
+
+```sh
+uvx memory-v2-mcp            # run without installing
+pip install memory-v2-mcp    # or install the console script
+```
+
+From the source tree:
+
 ```sh
 python3.12 -m venv .venv-mcp
 . .venv-mcp/bin/activate

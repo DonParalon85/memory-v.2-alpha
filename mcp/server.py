@@ -123,8 +123,13 @@ def memory_deprecate(memory_id: int, superseded_by: int | None = None) -> dict:
     return _safe(lambda: client.deprecate(memory_id, superseded_by=superseded_by))
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Run the MCP server over stdio."""
     try:
         mcp.run(transport="stdio")
     except KeyboardInterrupt:
         sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

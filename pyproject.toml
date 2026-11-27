@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memory-v2-mcp"
+version = "2.1.0a2"
+description = "MCP server for Memory v2: local-first long-term memory for AI agents"
+readme = "mcp/README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "DonParalon85" }]
+keywords = ["mcp", "model-context-protocol", "memory", "ai-agents", "local-first", "sqlite"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = ["mcp>=2,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/DonParalon85/memory-v.2-alpha"
+Repository = "https://github.com/DonParalon85/memory-v.2-alpha"
+Issues = "https://github.com/DonParalon85/memory-v.2-alpha/issues"
+
+[project.scripts]
+memory-v2-mcp = "memory_v2_mcp.server:main"
+
+[tool.setuptools]
+package-dir = { memory_v2_mcp = "mcp" }
+packages = ["memory_v2_mcp"]
+
+[tool.setuptools.package-data]
+memory_v2_mcp = ["README.md", "examples/*.json", "requirements.txt"]

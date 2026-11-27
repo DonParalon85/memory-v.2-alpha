@@ -1,5 +1,10 @@
 # Memory v2.1
 
+[![CI](https://github.com/DonParalon85/memory-v.2-alpha/actions/workflows/ci.yml/badge.svg)](https://github.com/DonParalon85/memory-v.2-alpha/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/DonParalon85/memory-v.2-alpha?include_prereleases&label=release)](https://github.com/DonParalon85/memory-v.2-alpha/releases)
+[![License](https://img.shields.io/github/license/DonParalon85/memory-v.2-alpha)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
+
 **Local-first long-term memory for AI agents and long-running projects.**
 
 Memory v2.1 stores projects, conversation branches, messages and durable facts in
@@ -48,6 +53,25 @@ or a chat is closed. Memory v2.1 keeps the whole branch, not just a summary:
 - **Local-first.** SQLite file, loopback-only by default, no cloud services.
 - **Backups and diagnostics.** One-click SQLite backup API, JSON project export,
   log rotation and `/diagnostics`.
+
+## How it compares
+
+Memory v2 is not a vector store and not an agent framework. It is a small,
+inspectable archive that an agent can query over MCP.
+
+| | Memory v2 | Hosted memory services (mem0, Zep Cloud) | Agent frameworks (Letta) | Markdown notes (basic-memory) | Plain files |
+|---|---|---|---|---|---|
+| Data location | one SQLite file on your disk | vendor cloud | your server | Markdown files | anywhere |
+| Account required | no | yes | no | no | no |
+| MCP server | built in (7 tools) | usually separate | yes | yes | no |
+| Editable history | revisions + soft delete | limited | limited | git | manual |
+| Search | FTS5 + morphology | embeddings | embeddings | Markdown/grep | none |
+| Works offline | yes, installers included | no | partial | no | yes |
+| License | MIT | mixed | Apache-2.0 | MIT | — |
+
+Details for the other projects change quickly — check their docs. The point here
+is the trade-off: hosted services give you convenience and sync, Memory v2 gives
+you a file you own, no account, and no network dependency.
 
 ## Install
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue
+    url: https://github.com/DonParalon85/memory-v.2-alpha/security/policy
+    about: Please report vulnerabilities privately, not in public issues.
+  - name: Documentation
+    url: https://github.com/DonParalon85/memory-v.2-alpha/tree/main/docs
+    about: Architecture, installers, integrations and testing notes.

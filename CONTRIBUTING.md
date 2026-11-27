@@ -30,3 +30,29 @@ The API docs are at `http://127.0.0.1:8002/docs`.
 ## Security
 
 Do not report security issues in public issues. See `SECURITY.md`.
+
+## Checks before a pull request
+
+```sh
+python -m pytest tests/ -q        # if pytest is installed
+bash scripts/ci_integration.sh    # MCP integration checks
+python scripts/build_extension.py # extension packages still build
+```
+
+## Style
+
+- Python 3.12, standard library first; no new heavy dependency without a reason.
+- Schema changes stay backwards compatible and are documented in
+  `migrations/SCHEMA.md`.
+- User-facing strings in the web UI are localised (RU/EN).
+- Commit messages: imperative one-line summary, details in the body.
+
+## Reporting a bug
+
+Include the OS and Python version, install method (installer / docker / venv),
+steps to reproduce, expected and actual result, and the relevant part of `logs/`
+or `/diagnostics`. Redact personal data before posting.
+
+## Language
+
+Issues and pull requests are welcome in English or Russian.

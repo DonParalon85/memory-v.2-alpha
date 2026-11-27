@@ -2,7 +2,7 @@
 
 **Local-first long-term memory for AI agents and long-running projects.**
 
-Memory v2.0 stores projects, conversation branches, messages and durable facts in
+Memory v2.1 stores projects, conversation branches, messages and durable facts in
 a single SQLite database. It is built for people who want their agent memory to
 stay on their own machine: no cloud account, no vendor lock-in, no telemetry.
 
@@ -12,7 +12,7 @@ stay on their own machine: no cloud account, no vendor lock-in, no telemetry.
 ## Why
 
 Long agent sessions get lost when a workspace is recreated, a model is switched,
-or a chat is closed. Memory v2.0 keeps the whole branch, not just a summary:
+or a chat is closed. Memory v2.1 keeps the whole branch, not just a summary:
 
 - one project can contain dozens of branches;
 - a branch can be restored with one request;
@@ -145,7 +145,7 @@ Firefox (experimental):
 
 Usage:
 
-- select text → right click → **Memory v2.0** → project;
+- select text → right click → **Memory v2.1** → project;
 - type `mem`, press Tab, then `проект Home: text` or
   `save this page to project Home`;
 - click the toolbar icon for a popup with selection/page capture.

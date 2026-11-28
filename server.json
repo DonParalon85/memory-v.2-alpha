@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DonParalon85/memory-v2",
+  "title": "Memory v2",
+  "description": "Local-first memory for AI agents: projects, branches and durable facts in one SQLite file.",
+  "version": "2.1.0-alpha.2",
+  "websiteUrl": "https://github.com/DonParalon85/memory-v.2-alpha",
+  "repository": {
+    "url": "https://github.com/DonParalon85/memory-v.2-alpha",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "memory-v2-mcp",
+      "version": "2.1.0a2",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MEMORY_API",
+          "description": "Base URL of the Memory v2 HTTP API",
+          "default": "http://127.0.0.1:8002",
+          "isRequired": false
+        },
+        {
+          "name": "MEMORY_API_TOKEN",
+          "description": "Bearer token, only needed when the API is not bound to loopback",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

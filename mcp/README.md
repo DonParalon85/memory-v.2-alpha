@@ -1,3 +1,5 @@
+mcp-name: io.github.DonParalon85/memory-v2
+
 # MCP server
 
 Memory v2 exposes its API to any MCP-speaking agent through a small stdio

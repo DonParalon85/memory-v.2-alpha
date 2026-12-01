@@ -3,7 +3,7 @@
   "name": "io.github.DonParalon85/memory-v2",
   "title": "Memory v2",
   "description": "Local-first memory for AI agents: projects, branches and durable facts in one SQLite file.",
-  "version": "2.1.0-alpha.3",
+  "version": "2.1.0-alpha.4",
   "websiteUrl": "https://github.com/DonParalon85/memory-v.2-alpha",
   "repository": {
     "url": "https://github.com/DonParalon85/memory-v.2-alpha",
@@ -14,7 +14,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "memory-v2-mcp",
-      "version": "2.1.0a3",
+      "version": "2.1.0a4",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

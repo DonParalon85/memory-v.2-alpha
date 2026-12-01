@@ -12,7 +12,7 @@ Memory v2.1 stores projects, conversation branches, messages and durable facts i
 a single SQLite database. It is built for people who want their agent memory to
 stay on their own machine: no cloud account, no vendor lock-in, no telemetry.
 
-> **Status:** `2.1.0-alpha.2`. The core API, MCP server, web UI and offline
+> **Status:** `2.1.0-alpha.4`. The core API, MCP server, web UI and offline
 > installers are working and tested. Expect rough edges; back up your database.
 
 ## Why
@@ -43,7 +43,7 @@ or a chat is closed. Memory v2.1 keeps the whole branch, not just a summary:
   duplicates are skipped.
 - **Web UI.** Projects, branches, messages, memory cards, search, triggers,
   settings and first-run onboarding. No Node.js build step.
-- **MCP server.** Seven tools for Claude Desktop, Claude Code, Cursor, Cline,
+- **MCP server.** Ten tools for Claude Desktop, Claude Code, Cursor, Cline,
   Continue, Windsurf, Zed and other MCP clients.
 - **Browser extension.** Save selected text or the current page from
   Chrome/Edge/Chromium and Firefox (experimental): context menu, `mem` + Tab, or
@@ -219,10 +219,13 @@ Tools:
 |---|---|
 | `memory_health` | Check API availability |
 | `memory_list_projects` | List projects |
+| `memory_create_project` | Create a project container |
 | `memory_project_context` | Restore a project and its branches |
 | `memory_search` | Search memories and messages |
 | `memory_archive_conversation` | Archive a branch idempotently |
 | `memory_upsert` | Store a fact, decision, constraint or preference |
+| `memory_get` | Read one memory by id |
+| `memory_list_memories` | List facts with filters |
 | `memory_deprecate` | Retire an old memory, optionally with a replacement |
 
 Client configs (Claude Desktop, Claude Code, Cursor, Docker-only) are in

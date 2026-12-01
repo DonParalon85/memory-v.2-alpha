@@ -105,10 +105,13 @@ memory_upsert(project_id=1, memory_type="decision",
 |---|---|
 | `memory_health` | доступность API |
 | `memory_list_projects` | список проектов |
+| `memory_create_project` | создать проект |
 | `memory_project_context` | проект и его ветки |
 | `memory_search` | поиск по фактам и сообщениям |
 | `memory_archive_conversation` | идемпотентно сохранить ветку |
 | `memory_upsert` | сохранить факт, решение, ограничение |
+| `memory_get` | прочитать факт по id |
+| `memory_list_memories` | список фактов с фильтрами |
 | `memory_deprecate` | устареть факт, опционально со ссылкой на замену |
 
 ## Если что-то не работает

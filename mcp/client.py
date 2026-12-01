@@ -91,6 +91,19 @@ class MemoryClient:
             },
         )
 
+    def get_memory(self, memory_id):
+        return self._request("GET", "/memories/%s" % int(memory_id))
+
+    def list_memories(self, project_id=None, memory_type=None, status=None, limit=20):
+        params = {"limit": str(max(1, min(int(limit), 100)))}
+        if project_id is not None:
+            params["project_id"] = str(int(project_id))
+        if memory_type:
+            params["type"] = memory_type
+        if status:
+            params["status"] = status
+        return self._request("GET", "/memories?" + urllib.parse.urlencode(params))
+
     def deprecate(self, memory_id, superseded_by=None):
         payload = {}
         if superseded_by is not None:

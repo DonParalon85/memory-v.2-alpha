@@ -1,7 +1,7 @@
 # Memory v2
 
-Version: **2.1.0-alpha.2**
-Date: 2026-11-21
+Version: **2.1.0-alpha.4**
+Date: 2026-12-01
 API version: 2.1.0
 Browser extension: 1.1.3 (Chrome/Edge/Chromium + Firefox experimental)
 
@@ -17,6 +17,8 @@ Browser extension: 1.1.3 (Chrome/Edge/Chromium + Firefox experimental)
 - offline Windows installer: tested on Windows 10/11 x64
 - offline Linux installer: tested with Python 3.12, x86_64
 - CI integration test: 13/13 MCP checks on Python 3.12
+- MCP tool surface: 10 tools (added `memory_create_project`, `memory_get`, `memory_list_memories`)
+- Offline installers in Releases are from 2.1.0-alpha.2; the MCP package is released separately
 
 ## Notes
 

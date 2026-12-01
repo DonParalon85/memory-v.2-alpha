@@ -25,9 +25,12 @@ except ImportError:
 mcp = MCPServer(
     "memory-v2",
     instructions=(
-        "Long-term project memory for agents. Search projects, restore dialog "
-        "branches and persist durable facts. Prefer memory_search before "
-        "memory_upsert to avoid duplicates."
+        "Long-term project memory for agents. Use memory_list_projects to find "
+        "a project, memory_project_context to restore its state, memory_search "
+        "for targeted lookup and memory_upsert to store durable facts. Prefer "
+        "memory_search before memory_upsert to avoid duplicates. "
+        "memory_create_project creates a new project; memory_get and "
+        "memory_list_memories read facts without restoring a whole project."
     ),
 )
 
@@ -51,6 +54,12 @@ def memory_health() -> dict:
 def memory_list_projects() -> dict:
     """List all projects with ids and descriptions."""
     return _safe(lambda: client.list_projects())
+
+
+@mcp.tool()
+def memory_create_project(name: str, description: str | None = None) -> dict:
+    """Create a project container. Use memory_list_projects first to avoid duplicates."""
+    return _safe(lambda: client.create_project(name, description=description))
 
 
 @mcp.tool()
@@ -113,6 +122,30 @@ def memory_upsert(
             content,
             importance=importance,
             confidence=confidence,
+        )
+    )
+
+
+@mcp.tool()
+def memory_get(memory_id: int) -> dict:
+    """Read one durable memory by id, including status and supersede links."""
+    return _safe(lambda: client.get_memory(memory_id))
+
+
+@mcp.tool()
+def memory_list_memories(
+    project_id: int | None = None,
+    memory_type: str | None = None,
+    status: str | None = None,
+    limit: int = 20,
+) -> dict:
+    """List durable memories with filters. Cheaper than restoring a whole project."""
+    return _safe(
+        lambda: client.list_memories(
+            project_id=project_id,
+            memory_type=memory_type,
+            status=status,
+            limit=limit,
         )
     )
 

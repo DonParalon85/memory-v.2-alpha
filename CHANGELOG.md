@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.1.0-alpha.4 — 2026-12-01
+
+MCP tool surface update. The MCP server is published separately on PyPI, so this
+release ships as `memory-v2-mcp 2.1.0a4`; the offline installers in Releases
+remain from 2.1.0-alpha.2.
+
+### Added
+
+- `memory_create_project` — create a project container without touching the web UI.
+- `memory_get` — read a single durable memory by id, with status and supersede links.
+- `memory_list_memories` — list facts with `project_id`, `type`, `status` and
+  `limit` filters; cheaper than restoring a whole project with
+  `memory_project_context`.
+- Server instructions now explain when to use `memory_search` versus
+  `memory_project_context` versus `memory_list_memories`.
+
+### Notes
+
+- Tool names keep the `memory_` prefix; existing tools are unchanged, no breaking
+  changes for current clients.
+
 ## 2.1.0-alpha.2 — 2026-11-21
 
 Installer hotfix found during the Linux Mint 22.3 + Firefox test.

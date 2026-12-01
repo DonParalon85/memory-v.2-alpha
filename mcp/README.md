@@ -11,10 +11,13 @@ server. Works with Claude Desktop, Claude Code, Cursor and other MCP clients.
 |---|---|
 | `memory_health` | Check API availability |
 | `memory_list_projects` | List projects |
+| `memory_create_project` | Create a project container |
 | `memory_project_context` | Restore a project and its branches |
 | `memory_search` | Search memories and messages |
 | `memory_archive_conversation` | Archive a branch idempotently |
 | `memory_upsert` | Store a fact, decision, constraint or preference |
+| `memory_get` | Read one memory by id |
+| `memory_list_memories` | List facts with filters |
 | `memory_deprecate` | Retire an old memory, optionally with a replacement |
 
 ## Install

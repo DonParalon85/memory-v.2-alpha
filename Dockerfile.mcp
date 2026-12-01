@@ -1,0 +1,17 @@
+# MCP server image for the Docker MCP Catalog and manual use.
+# Builds the stdio MCP server from this repository; it talks to a Memory v2 API
+# over HTTP, so the API must run somewhere reachable (default: host machine).
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+COPY pyproject.toml LICENSE NOTICE ./
+COPY mcp ./mcp
+
+RUN pip install . && rm -rf /app/mcp
+
+ENTRYPOINT ["memory-v2-mcp"]

@@ -4,6 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/DonParalon85/memory-v.2-alpha?include_prereleases&label=release)](https://github.com/DonParalon85/memory-v.2-alpha/releases)
 [![License](https://img.shields.io/github/license/DonParalon85/memory-v.2-alpha)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
+[![Glama](https://glama.ai/mcp/servers/DonParalon85/memory-v.2-alpha/badges/score.svg)](https://glama.ai/mcp/servers/DonParalon85/memory-v.2-alpha)
 
 **Local-first long-term memory for AI agents and long-running projects.**
 

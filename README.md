@@ -75,6 +75,17 @@ you a file you own, no account, and no network dependency.
 
 ## Install
 
+### Where to get it
+
+| Channel | Link |
+|---|---|
+| Offline installers (Windows, Linux) | [Releases](https://github.com/DonParalon85/memory-v.2-alpha/releases) |
+| MCP server package | [`memory-v2-mcp` on PyPI](https://pypi.org/project/memory-v2-mcp/) — `uvx memory-v2-mcp` |
+| Official MCP registry | [`io.github.DonParalon85/memory-v2`](https://registry.modelcontextprotocol.io/?q=memory-v2) |
+| Docker image (catalog PR in review) | [`Dockerfile.mcp`](Dockerfile.mcp), [docker/mcp-registry#7997](https://github.com/docker/mcp-registry/pull/7997) |
+| Docker Compose | `docker compose up -d --build` |
+| From source | `bash install/linux/install.sh` |
+
 ### Windows (recommended: offline installer)
 
 1. Download `MemoryV2-v2.1.0-alpha.2-Windows-x64.zip` from **Releases**.

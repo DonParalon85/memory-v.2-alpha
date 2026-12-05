@@ -14,6 +14,9 @@ MemoryV2-v2.1.0-alpha.2-Linux-x64.zip
 They include Python 3.12, all wheels and the browser extension. No internet is
 needed. See [`docs/installers.md`](../docs/installers.md).
 
+Note: the installer archives are built from `2.1.0-alpha.2`. The MCP server
+package (`memory-v2-mcp` on PyPI) is versioned and released separately.
+
 ## Developers: Docker or venv
 
 - Windows: `install\windows\install.bat` (Docker Desktop; offers `winget` if

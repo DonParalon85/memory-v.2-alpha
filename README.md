@@ -76,6 +76,10 @@ you a file you own, no account, and no network dependency.
 
 ## Install
 
+> **Which version to install:** the offline installer archives are built from
+> `2.1.0-alpha.2`. The MCP server package (`memory-v2-mcp`) is released
+> separately and tracks the current alpha — see [MCP](#mcp).
+
 ### Where to get it
 
 | Channel | Link |

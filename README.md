@@ -297,6 +297,23 @@ triggers. The schema is in [`migrations/schema.sql`](migrations/schema.sql).
 If you expose the API to a LAN, set `MEMORY_API_TOKEN` and use a reverse proxy
 with HTTPS. Never expose an unauthenticated instance to the internet.
 
+## Building installers
+
+The release archives keep the wheelhouse and the bundled Python from a
+known-good base archive and only replace the application tree:
+
+```sh
+python3 scripts/build_installers.py \
+  --tag v2.1.0-alpha.4 \
+  --version 2.1.0-alpha.4 \
+  --base-linux  /path/MemoryV2-v2.1.0-alpha.2-Linux-x64.zip \
+  --base-windows /path/MemoryV2-v2.1.0-alpha.2-Windows-x64.zip \
+  --out dist/installers
+```
+
+The script writes both ZIPs plus `SHA256SUMS.txt`; every archive carries its own
+tree checksums in `SHA256SUMS.txt` and `VERSION.txt`.
+
 ## Development
 
 ```sh

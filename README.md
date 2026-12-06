@@ -76,10 +76,6 @@ you a file you own, no account, and no network dependency.
 
 ## Install
 
-> **Which version to install:** the offline installer archives are built from
-> `2.1.0-alpha.2`. The MCP server package (`memory-v2-mcp`) is released
-> separately and tracks the current alpha — see [MCP](#mcp).
-
 ### Where to get it
 
 | Channel | Link |
@@ -93,7 +89,7 @@ you a file you own, no account, and no network dependency.
 
 ### Windows (recommended: offline installer)
 
-1. Download `MemoryV2-v2.1.0-alpha.2-Windows-x64.zip` from **Releases**.
+1. Download `MemoryV2-v2.1.0-alpha.4-Windows-x64.zip` from **Releases**.
 2. Extract it to any folder.
 3. Run `windows\install-memory.bat`.
 4. The app installs per user to `%LOCALAPPDATA%\MemoryV2`, starts at logon and
@@ -105,7 +101,7 @@ Details: [`docs/installers.md`](docs/installers.md).
 
 ### Linux (recommended: offline installer)
 
-1. Download `MemoryV2-v2.1.0-alpha.2-Linux-x64.zip` from **Releases**.
+1. Download `MemoryV2-v2.1.0-alpha.4-Linux-x64.zip` from **Releases**.
 2. Extract it.
 3. Run:
 
@@ -163,8 +159,8 @@ The extension is included in both offline installers and in the app's first-run
 wizard. Standalone packages are attached to each release:
 
 ```text
-MemoryV2-v2.1.0-alpha.2-browser-extension.zip   # Chrome/Edge/Chromium
-MemoryV2-v2.1.0-alpha.2-firefox-extension.zip   # Firefox
+MemoryV2-v2.1.0-alpha.4-browser-extension.zip   # Chrome/Edge/Chromium
+MemoryV2-v2.1.0-alpha.4-firefox-extension.zip   # Firefox
 ```
 
 Chrome/Edge/Chromium:
